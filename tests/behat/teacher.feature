@@ -36,6 +36,11 @@ Feature: Setting up and following a PeerCheck activity
     And I set the field "Weight of the response (%)" to "40"
     And I press "Save and display"
     And I should see "Learners answer this question for each pair: Which answer shows clearer evidence?"
+    And I navigate to "Settings" in current page administration
+    And I set the following fields to these values:
+      | Question for the comparison | Who explains p<0.05 & n>30 better? |
+    And I press "Save and display"
+    And I should see "Learners answer this question for each pair: Who explains p<0.05 & n>30 better?"
 
   @accessibility
   Scenario: A teacher reads the report, picks and hides responses

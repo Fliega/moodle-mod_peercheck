@@ -73,9 +73,9 @@ if ($pdf) {
     $document->setPrintHeader(false);
     $document->SetMargins(18, 18, 18);
     $document->SetAutoPageBreak(true, 18);
-    $document->SetFont('freesans', '', 10);
+    $document->SetFont(studypack::pdf_font($document, $html), '', 10);
     $document->AddPage();
-    $document->writeHTML($html);
+    $document->writeHTML(studypack::printable($html));
     \core\session\manager::write_close();
     $document->Output(clean_filename($data['title'] . ' - ' . get_string('studypack', 'mod_peercheck')) . '.pdf', 'D');
     die;

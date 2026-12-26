@@ -284,7 +284,7 @@ final class module_test extends base_testcase {
      */
     public function test_backup_and_restore(): void {
         global $CFG, $DB, $USER;
-        [$activity, $ids] = $this->filled(['classmode' => 'k12', 'compareprompt' => 'A & B?']);
+        [$activity, $ids] = $this->filled(['classmode' => 'k12', 'compareprompt' => 'A & B, p<0.05?']);
         $CFG->backup_file_logger_level = \backup::LOG_NONE;
         $this->setAdminUser();
         $backup = new \backup_controller(
@@ -314,7 +314,7 @@ final class module_test extends base_testcase {
         $restore->destroy();
 
         $copy = $DB->get_record('peercheck', ['course' => $newid], '*', MUST_EXIST);
-        $this->assertSame('A & B?', $copy->compareprompt);
+        $this->assertSame('A & B, p<0.05?', $copy->compareprompt);
         $read = fn(int $id): array =>
             $DB->get_records_menu('peercheck_submissions', ['peercheckid' => $id], 'aliasname', 'aliasname, elorating');
         $this->assertSame($read($activity->id), $read((int) $copy->id));

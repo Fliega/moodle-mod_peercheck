@@ -31,6 +31,9 @@ class studypack {
     /** @var int Most picks of the teacher */
     private const PICKS = 20;
 
+    /** @var string Letters that the usual font for PDF files does not have */
+    private const OTHER_SCRIPTS = '/[\p{Arabic}\p{Thaana}\p{Gujarati}\p{Oriya}\p{Tamil}\p{Sinhala}\p{Thai}\p{Ethiopic}]/u';
+
     /**
      * Study pack for one person.
      *
@@ -103,5 +106,33 @@ class studypack {
         usort($rows, fn(\stdClass $a, \stdClass $b): int => $order($b) <=> $order($a));
         $texts = array_filter(array_map([insights::class, 'reason_text'], $rows), fn(string $text): bool => $text !== '');
         return array_slice(array_values(array_unique($texts)), 0, self::REASONS);
+    }
+
+    /**
+     * Chooses a font that has the letters of a text.
+     *
+     * @param \pdf $document
+     * @param string $html
+     * @return string
+     */
+    public static function pdf_font(\pdf $document, string $html): string {
+        global $CFG;
+        if (!empty($CFG->pdfexportfont)) {
+            return (string) array_key_first($document->get_export_fontlist());
+        }
+        return preg_match(self::OTHER_SCRIPTS, $html) ? 'freeserif' : 'freesans';
+    }
+
+    /**
+     * Shows a box for emojis and for Chinese, Japanese and Korean characters without a font of the site. The fonts of Moodle do
+     * not have them, and next to Arabic text the PDF library gives a warning.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function printable(string $html): string {
+        global $CFG;
+        $missing = empty($CFG->pdfexportfont) ? '\x{3400}-\x{9FFF}\x{AC00}-\x{D7A3}\x{E000}-\x{F8FF}' : '';
+        return preg_replace("/[{$missing}\\x{10000}-\\x{10FFFF}]/u", "\u{25A1}", $html) ?? $html;
     }
 }

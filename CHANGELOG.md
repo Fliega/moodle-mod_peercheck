@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+- A learner whose session had ended lost the text written since the last draft without a warning, because Moodle opened the
+  login page. The browser now asks before the page is left, also for a reason or a revision that was not submitted yet.
+- The study pack as PDF showed boxes instead of Arabic, Thai, Tamil and some other scripts. Together with an emoji the download
+  could stop with an error. These letters are printed now, and the font of `$CFG->pdfexportfont` is used if the site has set one.
+- A question for the comparison such as "Who explains p<0.05 better?" was cut at the sign "<" when a teacher saved the
+  settings. Enter such a question again.
+
 ## 1.0.1
 
 - The unit tests also run on PHP 8.1. Nothing changes for users.

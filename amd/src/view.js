@@ -266,7 +266,8 @@ export const init = async(cmid, contextid) => {
         }
     });
     window.addEventListener('beforeunload', (e) => {
-        if (Drafting.isDirty()) {
+        const texts = Array.from(document.querySelectorAll('#mpc-rationale, #mpc-revision'));
+        if (Drafting.isDirty() || texts.some((field) => field.value !== field.defaultValue)) {
             e.preventDefault();
         }
     });

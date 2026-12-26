@@ -91,7 +91,7 @@ class restore_peercheck_activity_structure_step extends restore_activity_structu
         $data->name = self::string($data->name, 255);
         $data->classmode = $data->classmode === presets::K12 ? presets::K12 : presets::HIGHERED;
         $data->preset = isset(presets::all()[$data->preset]) ? $data->preset : null;
-        $data->compareprompt = self::string(clean_param($data->compareprompt, PARAM_TEXT), 255);
+        $data->compareprompt = self::string($data->compareprompt, 255);
         $data->requiredpairs = self::number($data->requiredpairs, 1, 10);
         $data->minwords = self::number($data->minwords, 0, 5000);
         $data->maxwords = self::number($data->maxwords, 0, 5000);

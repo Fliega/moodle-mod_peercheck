@@ -88,7 +88,8 @@ class mod_peercheck_mod_form extends \moodleform_mod {
 
         $size = ['size' => 64, 'maxlength' => 255];
         $mform->addElement('text', 'compareprompt', get_string('compareprompt', 'mod_peercheck'), $size);
-        $mform->setType('compareprompt', PARAM_TEXT);
+        // Templates escape the text. A stricter type would cut a question such as "Who explains p<0.05 better?".
+        $mform->setType('compareprompt', PARAM_RAW_TRIMMED);
         $mform->addRule('compareprompt', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $mform->addHelpButton('compareprompt', 'compareprompt', 'mod_peercheck');
 

@@ -31,6 +31,9 @@ vendor/bin/phpunit --testsuite mod_peercheck_testsuite
 php admin/tool/behat/cli/run.php --tags=@mod_peercheck
 ```
 
+The [test plan](docs/TEST_PLAN.md) has the cases to try by hand, the test data and the trial with 300 learners. Add a case for
+each new feature and each fixed bug.
+
 ## License
 
 Contributions are accepted under the GNU General Public License v3 or later, the license of this project.

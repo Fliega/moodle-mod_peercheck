@@ -121,3 +121,28 @@ Feature: Writing, comparing and reading in a PeerCheck activity
     And I set the field "Your improved answer" to "They make sugar from light, air and water."
     And I press "Save improved answer"
     And I should see "They make sugar from light, air and water."
+
+  Scenario: Texts that the site has not stored are not given up when the page is left
+    Given the following "activities" exist:
+      | activity  | name       | course | idnumber | requiredpairs |
+      | peercheck | Sleep test | C1     | pc1      | 1             |
+    And the following "mod_peercheck > responses" exist:
+      | activity | user     | headline      |
+      | pc1      | student1 | First answer  |
+      | pc1      | student2 | Second answer |
+      | pc1      | student3 | Third answer  |
+    And I am on the "pc1" "peercheck activity" page logged in as "student1"
+    And the browser should not ask before the PeerCheck page is left
+    When I set the field "Why is it stronger?" to "It names the source."
+    Then the browser should ask before the PeerCheck page is left
+
+  Scenario: A draft is not given up when the session ends while it is sent
+    Given the following "activities" exist:
+      | activity  | name       | course | idnumber | requiredpairs |
+      | peercheck | Sleep test | C1     | pc1      | 1             |
+    And I am on the "pc1" "peercheck activity" page logged in as "student1"
+    And the next request of the PeerCheck page leaves the page
+    When I set the field "Response" to "Written after the session has ended"
+    # Drafts are sent every 20 seconds.
+    And I wait "21" seconds
+    Then the browser asked before the PeerCheck page was left
