@@ -223,6 +223,30 @@ final class results_test extends base_testcase {
     }
 
     /**
+     * Without an end, grades and completion follow once responses are no longer accepted.
+     */
+    public function test_small_cohort_after_due_date(): void {
+        $activity = $this->activity([
+            'requiredpairs' => 3,
+            'timesubmitclose' => $this->clock->time() + 100,
+            'completion' => COMPLETION_TRACKING_AUTOMATIC,
+            'completionsubmitandreview' => 1,
+        ]);
+        $userid = array_key_first($this->responses($activity, 3));
+        $this->vote($activity, $userid);
+        $this->clock->bump(10);
+        $this->run_task();
+        $before = $this->grade($activity, $userid);
+        $this->clock->bump(200);
+        $this->run_task();
+        $this->assertGreaterThan($before, $this->grade($activity, $userid));
+        \cache::make('core', 'completion')->purge();
+        $info = new \completion_info($this->course);
+        $this->assertEquals(COMPLETION_COMPLETE, $info->get_data($activity->cm, false, $userid)->completionstate);
+        $this->assertSame([], local\recalculation::due());
+    }
+
+    /**
      * Position and self-assessment.
      */
     public function test_calibration(): void {

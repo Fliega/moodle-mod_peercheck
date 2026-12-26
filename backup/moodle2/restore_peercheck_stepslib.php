@@ -137,6 +137,7 @@ class restore_peercheck_activity_structure_step extends restore_activity_structu
         if ($data->aliasname === '' || $DB->record_exists('peercheck_submissions', $taken)) {
             $data->aliasname = alias::create((int) $data->peercheckid);
         }
+        $data->token = alias::token((int) $data->peercheckid);
         $data->headline = self::string($data->headline, text::MAX_HEADLINE);
         $data->content = self::string($data->content, text::MAX_CONTENT);
         $data->revisedcontent = self::string($data->revisedcontent, text::MAX_CONTENT);

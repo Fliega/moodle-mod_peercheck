@@ -72,7 +72,7 @@ class insights {
      */
     private function ratings(): array {
         if ($this->ratings === null) {
-            $rows = $this->pool->responses('s.id, s.elorating', 's.comparisoncount > 0', [], 's.elorating DESC, s.id');
+            $rows = $this->pool->responses('s.id, s.elorating', 's.comparisoncount > 0', [], 's.elorating DESC, s.token');
             $this->ratings = array_map(fn(\stdClass $row): float => (float) $row->elorating, $rows);
         }
         return $this->ratings;
@@ -137,7 +137,7 @@ class insights {
      * @return \stdClass[]
      */
     public function exemplars(): array {
-        return $this->pool->responses('s.*', 's.comparisoncount > 0', [], 's.elorating DESC, s.id', 0, self::EXEMPLARS);
+        return $this->pool->responses('s.*', 's.comparisoncount > 0', [], 's.elorating DESC, s.token', 0, self::EXEMPLARS);
     }
 
     /**
@@ -152,12 +152,12 @@ class insights {
             return [$this->exemplars(), false];
         }
         [$extra, $order] = match ($sort) {
-            'discussed' => ['s.discussioncount > 0', 's.discussioncount DESC, s.id'],
+            'discussed' => ['s.discussioncount > 0', 's.discussioncount DESC, s.token'],
             'controversial' => [
                 's.comparisoncount > 1 AND s.wincount > 0 AND s.wincount < s.comparisoncount',
-                'ABS(2.0 * s.wincount - s.comparisoncount) / s.comparisoncount, s.comparisoncount DESC, s.id',
+                'ABS(2.0 * s.wincount - s.comparisoncount) / s.comparisoncount, s.comparisoncount DESC, s.token',
             ],
-            default => ['1 = 1', 's.elorating DESC, s.id'],
+            default => ['1 = 1', 's.elorating DESC, s.token'],
         };
         $rows = $this->pool->responses('s.*', $extra, [], $order, max(0, $page) * self::PAGE, self::PAGE + 1);
         return [array_slice($rows, 0, self::PAGE, true), count($rows) > self::PAGE];

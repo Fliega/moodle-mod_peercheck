@@ -173,7 +173,7 @@ class provider implements
             'timecreated' => transform::datetime($row->timecreated),
             'timesubmitted' => $row->timesubmitted ? transform::datetime($row->timesubmitted) : null,
         ];
-        if ((new progress($activity, $userid))->state() === progress::INSIGHTS) {
+        if ((new progress($activity, $userid))->has_insights()) {
             $data->agreement = $row->agreement;
             $data->reviewerweight = $row->reviewerweight;
             $data->reasons = array_column((new insights($activity, $userid))->reasons($row, 1000), 'text');

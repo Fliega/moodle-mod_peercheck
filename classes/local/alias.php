@@ -35,20 +35,23 @@ class alias {
     ];
 
     /**
-     * A pseudonym nobody has in this activity.
+     * A pseudonym nobody has in this activity. It is in the language of the site, because the one of the author could
+     * give the author away.
      *
      * @param int $peercheckid
      * @return string
      */
     public static function create(int $peercheckid): string {
-        global $DB;
-        $adjectives = array_map('trim', explode(',', get_string('aliasadjectives', 'mod_peercheck')));
+        global $CFG, $DB;
+        $strings = get_string_manager();
+        $list = $strings->get_string('aliasadjectives', 'mod_peercheck', null, $CFG->lang);
+        $adjectives = array_map('trim', explode(',', $list));
         for ($try = 0; $try < 50; $try++) {
             $parts = (object) [
                 'adjective' => $adjectives[random_int(0, count($adjectives) - 1)],
                 'name' => self::NAMES[random_int(0, count(self::NAMES) - 1)],
             ];
-            $alias = get_string('alias', 'mod_peercheck', $parts);
+            $alias = $strings->get_string('alias', 'mod_peercheck', $parts, $CFG->lang);
             if ($try >= 5) {
                 // Large cohorts run out of plain names.
                 $alias .= ' ' . random_int(2, 9999);
@@ -58,5 +61,32 @@ class alias {
             }
         }
         throw new \moodle_exception('error_busy', 'mod_peercheck');
+    }
+
+    /**
+     * A random number that stands for a response in the browser. Ids would show the order in which people started.
+     *
+     * @param int $peercheckid
+     * @return int
+     */
+    public static function token(int $peercheckid): int {
+        global $DB;
+        do {
+            $token = random_int(1, 2147483647);
+        } while ($DB->record_exists('peercheck_submissions', ['peercheckid' => $peercheckid, 'token' => $token]));
+        return $token;
+    }
+
+    /**
+     * Id of the response behind a number from the browser.
+     *
+     * @param int $peercheckid
+     * @param int $token
+     * @return int
+     */
+    public static function resolve(int $peercheckid, int $token): int {
+        global $DB;
+        $id = $DB->get_field('peercheck_submissions', 'id', ['peercheckid' => $peercheckid, 'token' => $token]);
+        return $id ? (int) $id : throw new \moodle_exception('error_notfound', 'mod_peercheck');
     }
 }

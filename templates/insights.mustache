@@ -23,7 +23,7 @@
     {
         "state": "drafting", "progress": "0 of 3 steps completed", "alias": "Stoic Kepler", "k12": false,
         "steps": [{"number": 1, "label": "Write", "done": false, "current": true}],
-        "calibration": {"confidence": 85, "percentile": 82, "top": 18, "verdict": "well", "verdictname": "Well calibrated",
+        "calibration": {"confidence": 85, "percentile": 82, "topname": "Top 18%", "verdict": "well", "verdictname": "Well calibrated",
             "verdicttext": "Your self-assessment is close to the view of your peers.", "well": true, "final": false},
         "ownid": 4, "reasons": [{"text": "It names its sources.", "won": true}], "hasreasons": true,
         "pack": true, "packurl": "#", "packpdf": "#", "packdate": "", "revision": false,
@@ -43,14 +43,14 @@
             {{#calibration}}
                 <div class="mpc-calibration-figures">
                     <span>{{#str}}yourconfidence, mod_peercheck{{/str}} <strong>{{confidence}}%</strong></span>
-                    <span>{{#str}}yourrank, mod_peercheck{{/str}} <strong>{{#str}}topshare, mod_peercheck, {{top}}{{/str}}</strong></span>
+                    <span>{{#str}}yourrank, mod_peercheck{{/str}} <strong>{{percentile}}%</strong>{{#topname}} ({{topname}}){{/topname}}</span>
                 </div>
                 <div class="mpc-track" aria-hidden="true">
                     <span class="mpc-track-peers" style="left: {{percentile}}%"></span>
                     <span class="mpc-track-own" style="left: {{confidence}}%"></span>
                 </div>
                 <p class="mpc-help">{{#str}}tracklegend, mod_peercheck, {{percentile}}{{/str}}</p>
-                <p><span class="mpc-pill{{#well}} mpc-pill-good{{/well}}{{^well}} mpc-pill-pick{{/well}}">{{verdictname}}</span> {{verdicttext}}</p>
+                <p class="mpc-verdict"><span class="mpc-pill{{#well}} mpc-pill-good{{/well}}{{^well}} mpc-pill-pick{{/well}}">{{verdictname}}</span> {{verdicttext}}</p>
                 {{^final}}<p class="mpc-help">{{#str}}provisional, mod_peercheck{{/str}}</p>{{/final}}
             {{/calibration}}
             {{^calibration}}<p>{{#str}}nocalibration, mod_peercheck{{/str}}</p>{{/calibration}}

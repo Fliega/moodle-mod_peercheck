@@ -45,6 +45,9 @@ class learners extends base {
             'fullname' => get_string('fullname'),
             'state' => get_string('status'),
             'aliasname' => get_string('pseudonym', 'mod_peercheck'),
+        ];
+        $columns += $this->is_downloading() ? [] : ['actions' => get_string('response', 'mod_peercheck')];
+        $columns += [
             'decided' => get_string('comparisons', 'mod_peercheck'),
             'percentile' => get_string('percentile', 'mod_peercheck'),
         ];
@@ -55,9 +58,6 @@ class learners extends base {
             'pasteflags' => get_string('pasteflags', 'mod_peercheck'),
             'flags' => get_string('flags', 'mod_peercheck'),
         ];
-        if (!$this->is_downloading()) {
-            $columns['actions'] = get_string('actions');
-        }
         $this->define_columns(array_keys($columns));
         $this->define_headers(array_values($columns));
         $this->sortable(true, 'lastname');
@@ -69,7 +69,8 @@ class learners extends base {
         [$enrolled, $params] = get_enrolled_sql($activity->context, 'mod/peercheck:submit', 0, true);
         [$groups, $groupparams] = $pool->sql('u.id', $group);
         $this->set_sql(
-            "u.id $names, s.id AS submissionid, s.submitted, s.hidden, s.overtime, s.aliasname, s.percentile, s.confidencepct,
+            "u.id $names, s.id AS submissionid, s.token, s.submitted, s.hidden, s.overtime,
+             s.aliasname, s.percentile, s.confidencepct,
              s.agreement, s.draftseconds, s.pasteflags, s.timesubmitted,
              (SELECT COUNT(1) FROM {peercheck_comparisons} c
                WHERE c.peercheckid = :id1 AND c.reviewerid = u.id AND c.timedecided > 0) AS decided,
@@ -193,7 +194,7 @@ class learners extends base {
             'type' => 'button',
             'class' => 'btn btn-secondary btn-sm',
             'data-mpc' => 'open',
-            'data-id' => $row->submissionid,
+            'data-id' => $row->token,
             'aria-label' => get_string('readfulllabel', 'mod_peercheck', $row->aliasname),
         ]);
     }

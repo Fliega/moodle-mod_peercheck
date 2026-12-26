@@ -51,12 +51,13 @@ class recalculation {
             'SELECT p.*
                FROM {peercheck} p
               WHERE (p.timeclose > 0 AND p.timeclose <= :now AND p.timefinalised = 0)
+                 OR (p.timesubmitclose > 0 AND p.timesubmitclose <= :now2 AND p.timecalculated < p.timesubmitclose)
                  OR EXISTS (SELECT 1 FROM {peercheck_comparisons} c
                              WHERE c.peercheckid = p.id AND c.timedecided > 0 AND c.timedecided >= p.timecalculated)
                  OR EXISTS (SELECT 1 FROM {peercheck_submissions} s
                              WHERE s.peercheckid = p.id AND s.submitted = 1 AND s.timesubmitted >= p.timecalculated)
            ORDER BY p.id',
-            ['now' => activity::now()]
+            ['now' => activity::now(), 'now2' => activity::now()]
         );
     }
 
@@ -90,8 +91,8 @@ class recalculation {
             global $CFG;
             require_once($CFG->dirroot . '/mod/peercheck/lib.php');
             peercheck_update_grades($this->activity->record);
-            $this->complete($cohort);
         }
+        $this->complete($cohort);
     }
 
     /**
@@ -161,12 +162,12 @@ class recalculation {
     }
 
     /**
-     * In small cohorts fewer pairs are enough at the end. Those learners complete the activity now.
+     * In small cohorts fewer pairs are enough once no more responses can arrive. Those learners complete the activity now.
      *
      * @param cohort $cohort
      */
     private function complete(cohort $cohort): void {
-        if (!$this->activity->has_closed()) {
+        if ($this->activity->accepts_responses()) {
             return;
         }
         foreach ($cohort->submissions as $row) {

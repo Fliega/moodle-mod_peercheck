@@ -36,7 +36,7 @@ const vote = {waiting: true, chip: ''};
  */
 export const values = (form) => ({
     comparisonid: Number(form.dataset.comparison),
-    winnerid: Number(form.elements.winner.value),
+    winner: Number(form.elements.winner.value),
     rationale: form.elements.rationale.value,
     chip: vote.chip,
 });

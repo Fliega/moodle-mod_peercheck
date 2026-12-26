@@ -41,7 +41,7 @@ abstract class base extends \table_sql {
             return s($text);
         }
         // A spreadsheet would run these as a formula.
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'" . $text : $text;
+        return $text !== '-' && preg_match('/^[=+\-@\t\r]/', $text) ? "'" . $text : $text;
     }
 
     /**
@@ -61,6 +61,12 @@ abstract class base extends \table_sql {
      * @return string
      */
     public function col_fullname($row): string {
-        return $this->is_downloading() ? $this->text(fullname($row)) : parent::col_fullname($row);
+        global $COURSE;
+        $name = $this->text(fullname($row));
+        if ($this->is_downloading()) {
+            return $name;
+        }
+        $url = new \core\url('/user/view.php', ['id' => $row->{$this->useridfield}, 'course' => $COURSE->id]);
+        return \core\output\html_writer::link($url, $name);
     }
 }

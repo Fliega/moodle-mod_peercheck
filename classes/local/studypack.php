@@ -68,7 +68,7 @@ class studypack {
     public function entries(): array {
         $insights = new insights($this->activity, $this->userid);
         $pool = new pool($this->activity, $this->userid);
-        $picks = $pool->responses('s.*', 's.isinstructorpick = 1', [], 's.elorating DESC, s.id', 0, self::PICKS);
+        $picks = $pool->responses('s.*', 's.isinstructorpick = 1', [], 's.elorating DESC, s.token', 0, self::PICKS);
         $entries = [];
         foreach ($insights->exemplars() + $picks as $id => $submission) {
             $entries[] = [

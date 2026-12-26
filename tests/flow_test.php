@@ -154,6 +154,7 @@ final class flow_test extends base_testcase {
         $this->assert_refused('error_dwell', fn() => $comparisons->decide($id, $winner, $reason, ''));
         $this->clock->bump(15);
         $this->assert_refused('error_rationale', fn() => $comparisons->decide($id, $winner, 'Better', ''));
+        $this->assert_refused('error_rationale', fn() => $comparisons->decide($id, $winner, str_repeat('!', 60), ''));
         $this->assert_refused('error_nochoice', fn() => $comparisons->decide($id, $ids[$userid], $reason, ''));
         $this->assert_refused('error_pairgone', fn() => $comparisons->decide($id + 1, $winner, $reason, ''));
         $comparisons->decide($id, $winner, $reason, '');

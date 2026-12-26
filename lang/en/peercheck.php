@@ -1,8 +1,26 @@
 <?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /**
  * English texts of PeerCheck.
  *
- @@
+ * @package    mod_peercheck
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -287,7 +305,7 @@ $string['timesubmitclose_help'] = 'After this time no new responses are accepted
 $string['topshare'] = 'Top {$a}%';
 $string['tracklegend'] = 'The round mark is your confidence, the line is the view of your peers ({$a}%).';
 $string['unpick'] = 'Remove instructor pick';
-$string['upvotes'] = 'upvotes';
+$string['upvotes'] = 'Upvotes:';
 $string['verdict_over'] = 'More confident than your peers';
 $string['verdict_over_desc'] = 'Your peers ranked your response lower than you expected. Look at the reasons below and at the strongest responses.';
 $string['verdict_under'] = 'Better than you thought';

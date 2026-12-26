@@ -94,7 +94,7 @@ class feed {
         $own = (int) $row->userid === $this->userid;
         $top = $this->activity->is_k12() && !$this->insights->staff ? null : $this->insights->top_share((int) $row->id);
         return [
-            'id' => (int) $row->id,
+            'id' => (int) $row->token,
             'alias' => $row->aliasname,
             'top' => $top !== null && $top <= 50 ? get_string('topshare', 'mod_peercheck', $top) : '',
             'pick' => (bool) $row->isinstructorpick,

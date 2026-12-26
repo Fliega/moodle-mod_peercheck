@@ -19,6 +19,7 @@ namespace mod_peercheck\external;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_peercheck\local\alias;
 use mod_peercheck\local\comparisons;
 
 /**
@@ -39,7 +40,7 @@ class submit_comparison extends base {
         return new external_function_parameters([
             'cmid' => self::cmid(),
             'comparisonid' => new external_value(PARAM_INT, 'Pair'),
-            'winnerid' => new external_value(PARAM_INT, 'Preferred response'),
+            'winner' => new external_value(PARAM_INT, 'Preferred response'),
             'rationale' => new external_value(PARAM_RAW, 'Reason'),
             'chip' => new external_value(PARAM_ALPHA, 'Beginning of the sentence, in the mode for schools'),
         ]);
@@ -50,7 +51,7 @@ class submit_comparison extends base {
      *
      * @param int $cmid
      * @param int $comparisonid
-     * @param int $winnerid
+     * @param int $winner
      * @param string $rationale
      * @param string $chip
      * @return array
@@ -58,7 +59,7 @@ class submit_comparison extends base {
     public static function execute(
         int $cmid,
         int $comparisonid,
-        int $winnerid,
+        int $winner,
         string $rationale,
         string $chip
     ): array {
@@ -66,14 +67,14 @@ class submit_comparison extends base {
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid' => $cmid,
             'comparisonid' => $comparisonid,
-            'winnerid' => $winnerid,
+            'winner' => $winner,
             'rationale' => $rationale,
             'chip' => $chip,
         ]);
         $activity = self::activity($params['cmid'], 'mod/peercheck:submit');
         (new comparisons($activity, (int) $USER->id))->decide(
             $params['comparisonid'],
-            $params['winnerid'],
+            alias::resolve($activity->id, $params['winner']),
             $params['rationale'],
             $params['chip']
         );

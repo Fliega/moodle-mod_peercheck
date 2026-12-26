@@ -119,11 +119,11 @@ const start = (state) => {
 /**
  * Shows one response in the drawer.
  *
- * @param {string|number} submissionid
+ * @param {string|number} token
  */
-const openDrawer = async(submissionid) => {
+const openDrawer = async(token) => {
     const drawer = region('drawer');
-    await load('response', {submissionid}, region('drawer-content'));
+    await load('response', {token}, region('drawer-content'));
     if (!drawer.open) {
         drawer.showModal();
     }
@@ -203,7 +203,7 @@ const actions = {
         place.querySelector('[data-mpc="open"]')?.focus();
     }),
     upvote: (button) => run(button, strings.connectionerror, async() => {
-        updateVotes(button.dataset.id, await send('toggle_upvote', {submissionid: button.dataset.id}));
+        updateVotes(button.dataset.id, await send('toggle_upvote', {token: button.dataset.id}));
     }),
     flag: async(button) => {
         const reason = await ask({title: strings.flag, text: strings.flag_desc, yes: strings.flag, field: true});
@@ -211,13 +211,13 @@ const actions = {
             return;
         }
         await run(button, strings.connectionerror, async() => {
-            await send('flag_response', {submissionid: button.dataset.id, reason});
+            await send('flag_response', {token: button.dataset.id, reason});
             say(strings.flagged_done, true);
         });
     },
     write: (button) => run(button, strings.connectionerror, async() => {
         const content = document.getElementById(button.dataset.field).value;
-        await send('add_message', {submissionid: current(), parentid: button.dataset.parent, content});
+        await send('add_message', {token: current(), parentid: button.dataset.parent, content});
         await openDrawer(current());
     }),
     deletemessage: (button) => run(button, strings.connectionerror, async() => {
@@ -234,7 +234,7 @@ const actions = {
             }
         }
         await run(button, strings.connectionerror, async() => {
-            await send('moderate_response', {submissionid: id, action});
+            await send('moderate_response', {token: id, action});
             region('drawer').close();
             await showPage();
         });

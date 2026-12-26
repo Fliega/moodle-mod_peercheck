@@ -87,10 +87,14 @@ class submissions {
         ];
         for ($try = 1; $try <= 3; $try++) {
             try {
-                $id = $DB->insert_record('peercheck_submissions', $row + ['aliasname' => alias::create($this->activity->id)]);
+                $names = [
+                    'aliasname' => alias::create($this->activity->id),
+                    'token' => alias::token($this->activity->id),
+                ];
+                $id = $DB->insert_record('peercheck_submissions', $row + $names);
                 return $DB->get_record('peercheck_submissions', ['id' => $id], '*', MUST_EXIST);
             } catch (\dml_write_exception $e) {
-                // Somebody else took the same pseudonym at this moment.
+                // Somebody else took the same pseudonym or number at this moment.
                 if ($try === 3) {
                     throw $e;
                 }

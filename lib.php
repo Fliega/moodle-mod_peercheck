@@ -265,14 +265,14 @@ function mod_peercheck_output_fragment_feed(array $args): string {
 /**
  * One response in full.
  *
- * @param array $args With submissionid
+ * @param array $args With token
  * @return string HTML
  */
 function mod_peercheck_output_fragment_response(array $args): string {
     global $PAGE, $USER;
     $activity = peercheck_fragment_activity($args);
     $feed = new \mod_peercheck\output\feed($activity, (int) $USER->id);
-    $data = $feed->export_response(clean_param($args['submissionid'] ?? 0, PARAM_INT));
+    $data = $feed->export_response(\mod_peercheck\local\alias::resolve($activity->id, clean_param($args['token'] ?? 0, PARAM_INT)));
     return $PAGE->get_renderer('core')->render_from_template('mod_peercheck/response', $data);
 }
 

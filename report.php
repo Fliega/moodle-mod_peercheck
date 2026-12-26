@@ -71,6 +71,6 @@ echo $OUTPUT->heading(get_string('report', 'mod_peercheck'), 2);
 echo $OUTPUT->tabtree($tabs, $tab);
 groups_print_activity_menu($cm, $url);
 $hint = get_string($tab === 'votes' ? 'reporthint_votes' : 'reporthint', 'mod_peercheck');
-$hint = html_writer::tag('p', $hint, ['class' => 'mpc-help']);
+$hint = html_writer::tag('p', $hint, ['class' => 'mpc-help mpc-report-hint']);
 echo $OUTPUT->render_from_template('mod_peercheck/view', ['content' => $hint . $html, 'reload' => true]);
 echo $OUTPUT->footer();

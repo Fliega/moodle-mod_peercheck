@@ -118,7 +118,7 @@ final class module_test extends base_testcase {
             $html = mod_peercheck_output_fragment_feed(['context' => $activity->context, 'sort' => $sort, 'page' => 0]);
             $this->assertStringNotContainsString('[[', $html);
         }
-        $html = mod_peercheck_output_fragment_response(['context' => $activity->context, 'submissionid' => reset($ids)]);
+        $html = mod_peercheck_output_fragment_response(['context' => $activity->context, 'token' => $this->token(reset($ids))]);
         $this->assertStringContainsString('How?', $html);
         $newcomer = $this->learner();
         $this->setUser($newcomer);
@@ -126,6 +126,8 @@ final class module_test extends base_testcase {
         $this->assertStringContainsString('mpc-headline', $html);
         (new local\submissions($activity, $newcomer))->submit($this->draft(['content' => 'x <b onclick="a()">y</b>']));
         $html = mod_peercheck_output_fragment_state(['context' => $activity->context]);
+        $pattern = '/(data-id|value)="(' . implode('|', $ids) . ')"/';
+        $this->assertDoesNotMatchRegularExpression($pattern, $html, 'No ids of the database');
         $this->assertStringContainsString('mpc-chip', $html);
         $this->assertStringNotContainsString('onclick', str_replace('&lt;b onclick', '', $html));
 
@@ -137,10 +139,11 @@ final class module_test extends base_testcase {
      * Both tables of the report show everybody, and only the own groups to a tutor.
      */
     public function test_report(): void {
-        global $PAGE;
+        global $DB, $PAGE;
         [$activity, $ids] = $this->filled();
         $PAGE->set_url('/mod/peercheck/report.php', ['id' => $activity->cm->id]);
         $this->setAdminUser();
+        $DB->set_field('user', 'firstname', '<b>Ann</b>', ['id' => array_key_first($ids)]);
         $rows = function (string $class, local\pool $pool) use ($activity, $PAGE): int {
             $table = new $class($activity, $pool, 0, '');
             $table->define_baseurl($PAGE->url);
@@ -148,6 +151,7 @@ final class module_test extends base_testcase {
             $table->out(50, false);
             $html = ob_get_clean();
             $this->assertStringNotContainsString('[[', $html);
+            $this->assertStringNotContainsString('<b>Ann', $html);
             return count($table->rawdata ?? []);
         };
         $missing = $this->learner();
@@ -181,32 +185,56 @@ final class module_test extends base_testcase {
         $this->assertFalse($this->call('save_draft', $response)['error']);
         $this->assertFalse($this->call('submit_response', $response)['error']);
         $this->assertSame('With n<30', $DB->get_field('peercheck_submissions', 'headline', ['headline' => 'With n<30']));
-        $upvote = ['cmid' => $cmid, 'submissionid' => reset($ids)];
+        $upvote = ['cmid' => $cmid, 'token' => $this->token(reset($ids))];
         $this->assertSame('error_locked', $this->call('toggle_upvote', $upvote)['exception']->errorcode);
         $pair = (new local\comparisons($activity, (int) $GLOBALS['USER']->id))->current();
-        $flag = $this->call('flag_response', ['cmid' => $cmid, 'submissionid' => (int) $pair->a->id, 'reason' => 'Rude']);
+        $flag = $this->call('flag_response', ['cmid' => $cmid, 'token' => $this->token((int) $pair->a->id), 'reason' => 'Rude']);
         $this->assertFalse($flag['error'], 'A response of the open pair can be reported');
         $this->clock->bump(20);
         $vote = [
             'cmid' => $cmid,
             'comparisonid' => (int) $pair->id,
-            'winnerid' => (int) $pair->a->id,
+            'winner' => $this->token((int) $pair->a->id),
             'rationale' => 'It explains why the sample was too small, n<30, for this test.',
             'chip' => '',
         ];
         $this->assertFalse($this->call('submit_comparison', $vote)['error']);
         $this->assertSame(['upvoted' => true, 'count' => 1], $this->call('toggle_upvote', $upvote)['data']);
-        $forbidden = ['moderate_response' => ['submissionid' => reset($ids), 'action' => 'hide'], 'recalculate' => []];
+        $forbidden = ['moderate_response' => ['token' => $this->token(reset($ids)), 'action' => 'hide'], 'recalculate' => []];
         foreach ($forbidden as $name => $args) {
             $this->assertSame('nopermissions', $this->call($name, ['cmid' => $cmid] + $args)['exception']->errorcode);
         }
         $other = $this->activity();
         $this->setUser($this->learner('editingteacher'));
-        $foreign = ['cmid' => (int) $other->cm->id, 'submissionid' => reset($ids), 'action' => 'hide'];
+        $foreign = ['cmid' => (int) $other->cm->id, 'token' => $this->token(reset($ids)), 'action' => 'hide'];
         $this->assertSame('error_notfound', $this->call('moderate_response', $foreign)['exception']->errorcode);
         $this->assertFalse($this->call('moderate_response', ['cmid' => $cmid] + $foreign)['error']);
         $this->setUser($this->getDataGenerator()->create_user());
         $this->assertTrue($this->call('start_response', ['cmid' => $cmid])['error']);
+    }
+
+    /**
+     * Number that stands for a response in the browser.
+     *
+     * @param int $id
+     * @return int
+     */
+    private function token(int $id): int {
+        global $DB;
+        return (int) $DB->get_field('peercheck_submissions', 'token', ['id' => $id], MUST_EXIST);
+    }
+
+    /**
+     * An export does not draw a pair for somebody who is still comparing.
+     */
+    public function test_export_draws_no_pair(): void {
+        global $DB;
+        $activity = $this->activity();
+        $userid = array_key_first($this->responses($activity, 4));
+        $context = $activity->context;
+        provider::export_user_data(new approved_contextlist(\core_user::get_user($userid), 'mod_peercheck', [$context->id]));
+        $this->assertTrue(\core_privacy\local\request\writer::with_context($context)->has_any_data());
+        $this->assertSame(0, $DB->count_records('peercheck_comparisons'));
     }
 
     /**

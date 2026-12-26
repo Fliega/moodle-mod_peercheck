@@ -266,7 +266,8 @@ class comparisons {
             text::check_words($rationale);
             return;
         }
-        if (\core_text::strlen($rationale) < self::MIN_RATIONALE) {
+        $letters = preg_match_all('/[\p{L}\p{N}]/u', $rationale);
+        if (\core_text::strlen($rationale) < self::MIN_RATIONALE || $letters < self::MIN_RATIONALE / 2) {
             throw new \moodle_exception('error_rationale', 'mod_peercheck', '', self::MIN_RATIONALE);
         }
         $limit = (float) (get_config('mod_peercheck', 'maxsimilarity') ?: 80);

@@ -43,6 +43,7 @@
         <FIELD NAME="peercheckid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="aliasname" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="token" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Random number that stands for the response in the browser"/>
         <FIELD NAME="submitted" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="hidden" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Hidden by a teacher"/>
         <FIELD NAME="headline" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
@@ -76,6 +77,7 @@
       <INDEXES>
         <INDEX NAME="peercheckuser" UNIQUE="true" FIELDS="peercheckid, userid"/>
         <INDEX NAME="peercheckalias" UNIQUE="true" FIELDS="peercheckid, aliasname"/>
+        <INDEX NAME="peerchecktoken" UNIQUE="true" FIELDS="peercheckid, token"/>
       </INDEXES>
     </TABLE>
     <TABLE NAME="peercheck_comparisons" COMMENT="Pairs and votes">

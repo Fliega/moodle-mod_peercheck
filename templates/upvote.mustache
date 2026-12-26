@@ -27,12 +27,12 @@
 {{#canupvote}}
     <button type="button" class="mpc-upvote" data-mpc="upvote" data-id="{{id}}" aria-pressed="{{#upvoted}}true{{/upvoted}}{{^upvoted}}false{{/upvoted}}">
         <span class="mpc-upvote-icon" aria-hidden="true"></span>
-        <span data-region="mpc-count">{{upvotes}}</span> {{#str}}upvotes, mod_peercheck{{/str}}
+        {{#str}}upvotes, mod_peercheck{{/str}} <span data-region="mpc-count">{{upvotes}}</span>
     </button>
 {{/canupvote}}
 {{^canupvote}}
     <span class="mpc-upvote mpc-upvote-off">
         <span class="mpc-upvote-icon" aria-hidden="true"></span>
-        {{upvotes}} {{#str}}upvotes, mod_peercheck{{/str}}
+        {{#str}}upvotes, mod_peercheck{{/str}} {{upvotes}}
     </span>
 {{/canupvote}}

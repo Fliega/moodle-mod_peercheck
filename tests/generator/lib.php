@@ -50,6 +50,7 @@ class mod_peercheck_generator extends testing_module_generator {
             'timemodified' => $time,
         ];
         $data['aliasname'] ??= \mod_peercheck\local\alias::create((int) $data['peercheckid']);
+        $data['token'] ??= \mod_peercheck\local\alias::token((int) $data['peercheckid']);
         return $DB->get_record('peercheck_submissions', ['id' => $DB->insert_record('peercheck_submissions', $data)]);
     }
 

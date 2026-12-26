@@ -154,7 +154,7 @@ class page {
         $responses = [];
         foreach (['a' => $pair->a, 'b' => $pair->b] as $letter => $row) {
             $responses[] = [
-                'id' => (int) $row->id,
+                'id' => (int) $row->token,
                 'letter' => strtoupper($letter),
                 'headline' => $row->headline,
                 'content' => text::render((string) $row->content, $this->activity->context),
@@ -194,9 +194,10 @@ class page {
                 'verdictname' => get_string('verdict_' . $calibration['verdict'], 'mod_peercheck'),
                 'verdicttext' => get_string('verdict_' . $calibration['verdict'] . '_desc', 'mod_peercheck'),
                 'well' => $calibration['verdict'] === 'well',
+                'topname' => $calibration['top'] <= 50 ? get_string('topshare', 'mod_peercheck', $calibration['top']) : '',
                 'final' => (bool) $this->activity->record->timefinalised,
             ] : false,
-            'ownid' => (int) $submission->id,
+            'ownid' => (int) $submission->token,
             'reasons' => $insights->reasons($submission),
             'hasreasons' => (bool) $insights->reasons($submission, 1),
             'pack' => $pack->is_available(),

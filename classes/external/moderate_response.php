@@ -19,6 +19,7 @@ namespace mod_peercheck\external;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_peercheck\local\alias;
 use mod_peercheck\local\moderation;
 
 /**
@@ -38,7 +39,7 @@ class moderate_response extends base {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cmid' => self::cmid(),
-            'submissionid' => new external_value(PARAM_INT, 'Response'),
+            'token' => new external_value(PARAM_INT, 'Number of the response on the page'),
             'action' => new external_value(PARAM_ALPHA, 'pick, unpick, hide, show or clearflags'),
         ]);
     }
@@ -47,19 +48,19 @@ class moderate_response extends base {
      * Picks, hides or shows a response, or closes its reports.
      *
      * @param int $cmid
-     * @param int $submissionid
+     * @param int $token
      * @param string $action
      * @return array
      */
-    public static function execute(int $cmid, int $submissionid, string $action): array {
+    public static function execute(int $cmid, int $token, string $action): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid' => $cmid,
-            'submissionid' => $submissionid,
+            'token' => $token,
             'action' => $action,
         ]);
         $activity = self::activity($params['cmid'], 'mod/peercheck:moderate');
-        (new moderation($activity, (int) $USER->id))->act($params['submissionid'], $params['action']);
+        (new moderation($activity, (int) $USER->id))->act(alias::resolve($activity->id, $params['token']), $params['action']);
         return ['done' => true];
     }
 

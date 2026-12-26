@@ -65,6 +65,78 @@ final class text_test extends \advanced_testcase {
         $html = text::render(str_repeat('\( ', 6000) . 'end', \core\context\system::instance());
         $this->assertLessThan(5, (hrtime(true) - $start) / 1e9);
         $this->assertStringContainsString('end', $html);
+        $this->assertLessThan(10, (hrtime(true) - $start) / 1e9);
+    }
+
+    /**
+     * Texts that make Markdown nest without end.
+     *
+     * @return array[]
+     */
+    public static function deep_provider(): array {
+        $indented = '';
+        for ($level = 0; $level < 90; $level++) {
+            $indented .= str_repeat('    ', $level) . "- a\n";
+        }
+        return [
+            'quotes' => [str_repeat('> ', 9000)],
+            'quotes without spaces' => [str_repeat('>', 19000)],
+            'lists' => [str_repeat('- ', 9000)],
+            'rulers' => [str_repeat("- - - - - - - -\n", 1200)],
+            'numbers' => [str_repeat('1. ', 6000)],
+            'mixed' => [str_repeat('> - 1. + ', 2000)],
+            'many lines' => [str_repeat(str_repeat('> ', 20) . "a\n", 450)],
+            'tabs' => [str_repeat(">\t", 9000)],
+            'indented list' => [$indented],
+            'brackets' => [str_repeat('[', 19000)],
+            'emphasis' => [str_repeat('*a ', 6000)],
+            'underscores' => [str_repeat('__a_', 4500)],
+        ];
+    }
+
+    /**
+     * Deeply nested texts need little time and memory and keep their end.
+     *
+     * @param string $text
+     * @dataProvider deep_provider
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('deep_provider')]
+    public function test_render_deep(string $text): void {
+        $this->resetAfterTest();
+        $start = hrtime(true);
+        $memory = memory_get_usage();
+        memory_reset_peak_usage();
+        $html = text::render($text . ' end', \core\context\system::instance());
+        $this->assertStringContainsString('end', $html);
+        $this->assertLessThan(5, (hrtime(true) - $start) / 1e9);
+        $this->assertLessThan(48 * 1024 * 1024, memory_get_peak_usage() - $memory);
+    }
+
+    /**
+     * Usual quotes and lists stay as they are.
+     */
+    public function test_render_nested(): void {
+        $this->resetAfterTest();
+        $html = text::render("> > quote\n\n- one\n    - two\n\n- - - - - - -\n", \core\context\system::instance());
+        $this->assertSame(2, substr_count($html, '<blockquote'));
+        $this->assertSame(2, substr_count($html, '<ul'));
+        $this->assertSame(1, substr_count($html, '<hr'));
+        $this->assertStringNotContainsString('\\', $html);
+    }
+
+    /**
+     * Links to films do not become players, which would call another server for every reader. Formulas still work.
+     */
+    public function test_render_loads_nothing(): void {
+        $this->resetAfterTest();
+        filter_set_global_state('mediaplugin', TEXTFILTER_ON);
+        filter_set_global_state('urltolink', TEXTFILTER_ON);
+        \filter_manager::reset_caches();
+        $text = "[film](https://example.com/a.mp4) and https://example.com/b.mp4\n"
+            . "[c](https://www.youtube.com/watch?v=abcdefghijk)";
+        $html = text::render($text, \core\context\system::instance());
+        $this->assertDoesNotMatchRegularExpression('/<(video|audio|iframe|source|img|object)/i', $html);
+        $this->assertStringContainsString('href="https://example.com/a.mp4"', $html);
     }
 
     /**
@@ -119,8 +191,8 @@ final class text_test extends \advanced_testcase {
      * A card shows plain text.
      */
     public function test_preview(): void {
-        $text = "# Title\n\n- First point\n- **Second** " . chr(96) . 'n<30' . chr(96);
-        $this->assertSame('Title First point Second n<30', text::preview($text));
+        $text = "# Title\n\n- First point\n- **Second** *one* " . chr(96) . 'n *= 30' . chr(96);
+        $this->assertSame('Title First point Second one n *= 30', text::preview($text));
         $this->assertLessThanOrEqual(283, \core_text::strlen(text::preview(str_repeat('word ', 200))));
     }
 }

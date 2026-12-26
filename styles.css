@@ -57,6 +57,15 @@
     background-color: var(--mpc-surface);
 }
 
+.mpc-panel > :first-child,
+.mpc-panel > .mpc-field:first-of-type {
+    margin-top: 0;
+}
+
+.mpc-panel > :last-child {
+    margin-bottom: 0;
+}
+
 .mpc-panel-accent {
     border-color: var(--mpc-accent);
     background-color: var(--mpc-accent-soft);
@@ -198,8 +207,13 @@
     font-weight: 600;
 }
 
+.mpc-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+}
+
 .mpc-preset-grid,
-.mpc-figures,
 .mpc-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -402,7 +416,19 @@
 }
 
 .mpc-sorts {
-    margin-bottom: 1.25rem;
+    margin: 0.75rem 0 1.25rem;
+}
+
+.mpc-verdict {
+    margin: 0.75rem 0 0;
+}
+
+.btn.mpc-read {
+    padding-inline: 0;
+}
+
+.mpc-section > .mpc-help:not(:last-child) {
+    margin-bottom: 0.75rem;
 }
 
 .mpc-chip,
@@ -646,6 +672,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
+}
+
+.mpc-report-hint {
+    margin-bottom: 0.75rem;
 }
 
 .mpc-report-table td {

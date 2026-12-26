@@ -140,10 +140,19 @@ class progress {
     }
 
     /**
+     * Whether the person may read the results. Unlike state() this never draws a pair.
+     *
+     * @return bool
+     */
+    public function has_insights(): bool {
+        return $this->activity->has_opened() && $this->is_unlocked() && !grades::are_hidden($this->activity, $this->userid);
+    }
+
+    /**
      * Stops unless the person may read the results.
      */
     public function require_insights(): void {
-        if ($this->state() !== self::INSIGHTS) {
+        if (!$this->has_insights()) {
             throw new \moodle_exception('error_locked', 'mod_peercheck');
         }
     }

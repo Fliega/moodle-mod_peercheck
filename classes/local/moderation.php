@@ -86,7 +86,8 @@ class moderation {
             [$field, $value] = self::ACTIONS[$action] ?? throw new \invalid_parameter_exception('Unknown action');
             $DB->update_record('peercheck_submissions', ['id' => $submission->id, $field => $value]);
             if ($field === 'hidden') {
-                // Votes on hidden responses do not count, so all results change.
+                // Votes on hidden responses do not count, so all results change. If this fails, the task does it.
+                $DB->set_field('peercheck', 'timecalculated', 0, ['id' => $this->activity->id]);
                 (new recalculation($this->activity))->run();
             }
         }

@@ -36,6 +36,9 @@ class text {
     /** @var int Longest reason, question or reply in characters */
     public const MAX_NOTE = 1000;
 
+    /** @var int Quotes and lists inside each other */
+    private const MAX_LEVELS = 5;
+
     /** @var string Stands for "<" while Markdown is converted */
     private const LESS = "\u{E000}";
 
@@ -134,8 +137,10 @@ class text {
      * @return string Clean HTML
      */
     public static function render(string $text, \core\context $context): string {
-        global $CFG;
+        global $CFG, $PAGE;
         require_once($CFG->libdir . '/weblib.php');
+        require_once($CFG->libdir . '/filterlib.php');
+        $text = self::flatten(self::normalise($text));
         $formulas = [];
         // Code comes first in the pattern, so that formulas in code stay code.
         $code = '^\x60{3}.*?^\x60{3}|\x60[^\x60\n]+\x60';
@@ -146,7 +151,7 @@ class text {
             }
             $formulas[] = $match[0];
             return self::MATH . (count($formulas) - 1) . self::MATH;
-        }, self::normalise($text)) ?? self::normalise($text);
+        }, $text) ?? $text;
 
         $html = markdown_to_html(str_replace('<', self::LESS, $marked));
         $html = str_replace(self::LESS, '&lt;', $html);
@@ -154,7 +159,25 @@ class text {
         $html = (string) preg_replace_callback('/' . self::MATH . '(\d+)' . self::MATH . '/u', $restore, $html);
         // Pictures from other servers would tell those servers who reads the response.
         $html = (string) preg_replace('/<img\b[^>]*>/i', '', $html);
-        return format_text($html, FORMAT_HTML, ['context' => $context]);
+        $html = format_text($html, FORMAT_HTML, ['context' => $context, 'filter' => false]);
+        // Players load their files at once, so those filters are left out for the same reason. Formulas need the others.
+        $filters = \filter_manager::instance();
+        $filters->setup_page_for_filters($PAGE, $context);
+        return $filters->filter_text($html, $context, [], ['mediaplugin', 'displayh5p', 'activitynames']);
+    }
+
+    /**
+     * Limits quotes and lists inside each other. Hundreds of levels would use up the memory of the server.
+     *
+     * @param string $text
+     * @return string
+     */
+    private static function flatten(string $text): string {
+        // A line such as "- - -" is a ruler and no list.
+        $text = preg_replace('/^ {0,3}([-*])(?:[ \t]++\1){2,}+[ \t]*$/mu', '***', $text) ?? '';
+        $mark = '[ \t]*(?:>|(?:[-+*]|\d+\.)(?=[ \t]))';
+        $pattern = '/^((?:' . $mark . '){' . self::MAX_LEVELS . '}[ \t]*+\d*+)(?=>|[-+*.][ \t])/mu';
+        return preg_replace($pattern, '$1\\\\', $text) ?? '';
     }
 
     /**
@@ -164,7 +187,8 @@ class text {
      * @return string Plain text, not escaped
      */
     public static function preview(string $text): string {
-        $marks = ['/^\x60\x60\x60.*$/mu', '/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/mu', '/[*\x60]+/u', '/\s+/u'];
+        $text = (string) preg_replace('/(?<![\w*])\*{1,3}(?=[^\s*])([^*\n]*[^\s*])\*{1,3}(?![\w*])/u', '$1', $text);
+        $marks = ['/^\x60\x60\x60.*$/mu', '/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/mu', '/\x60+/u', '/\s+/u'];
         $text = (string) preg_replace($marks, ['', '', '', ' '], $text);
         $text = trim($text);
         return \core_text::strlen($text) > 280 ? rtrim(\core_text::substr($text, 0, 280)) . '...' : $text;

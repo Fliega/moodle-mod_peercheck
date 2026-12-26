@@ -19,6 +19,7 @@ namespace mod_peercheck\external;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_peercheck\local\alias;
 use mod_peercheck\local\interactions;
 
 /**
@@ -38,7 +39,7 @@ class add_message extends base {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cmid' => self::cmid(),
-            'submissionid' => new external_value(PARAM_INT, 'Response'),
+            'token' => new external_value(PARAM_INT, 'Number of the response on the page'),
             'parentid' => new external_value(PARAM_INT, 'Question the author replies to, 0 for a new question'),
             'content' => new external_value(PARAM_RAW, 'Text'),
         ]);
@@ -48,22 +49,22 @@ class add_message extends base {
      * Adds a question to the author of a response, or the reply of the author.
      *
      * @param int $cmid
-     * @param int $submissionid
+     * @param int $token
      * @param int $parentid
      * @param string $content
      * @return array
      */
-    public static function execute(int $cmid, int $submissionid, int $parentid, string $content): array {
+    public static function execute(int $cmid, int $token, int $parentid, string $content): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid' => $cmid,
-            'submissionid' => $submissionid,
+            'token' => $token,
             'parentid' => $parentid,
             'content' => $content,
         ]);
         $activity = self::activity($params['cmid'], 'mod/peercheck:submit');
         $interactions = new interactions($activity, (int) $USER->id);
-        $interactions->write($params['submissionid'], $params['parentid'], $params['content']);
+        $interactions->write(alias::resolve($activity->id, $params['token']), $params['parentid'], $params['content']);
         return ['done' => true];
     }
 

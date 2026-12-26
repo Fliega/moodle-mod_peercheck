@@ -19,6 +19,7 @@ namespace mod_peercheck\external;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_peercheck\local\alias;
 use mod_peercheck\local\interactions;
 
 /**
@@ -38,7 +39,7 @@ class flag_response extends base {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cmid' => self::cmid(),
-            'submissionid' => new external_value(PARAM_INT, 'Response'),
+            'token' => new external_value(PARAM_INT, 'Number of the response on the page'),
             'reason' => new external_value(PARAM_RAW, 'Reason'),
         ]);
     }
@@ -47,19 +48,19 @@ class flag_response extends base {
      * Reports a response to the teacher.
      *
      * @param int $cmid
-     * @param int $submissionid
+     * @param int $token
      * @param string $reason
      * @return array
      */
-    public static function execute(int $cmid, int $submissionid, string $reason): array {
+    public static function execute(int $cmid, int $token, string $reason): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), [
             'cmid' => $cmid,
-            'submissionid' => $submissionid,
+            'token' => $token,
             'reason' => $reason,
         ]);
         $activity = self::activity($params['cmid'], 'mod/peercheck:submit');
-        (new interactions($activity, (int) $USER->id))->flag($params['submissionid'], $params['reason']);
+        (new interactions($activity, (int) $USER->id))->flag(alias::resolve($activity->id, $params['token']), $params['reason']);
         return ['done' => true];
     }
 
