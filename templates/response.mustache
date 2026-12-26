@@ -1,0 +1,121 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_peercheck/response
+
+    One response in full, with questions to the author.
+
+    Example context (json):
+    {
+        "id": 4, "alias": "Stoic Kepler", "top": "Top 5%", "pick": true, "own": false, "headline": "Timing predicts attrition",
+        "content": "<p>Across three trials</p>", "upvotes": 38, "upvoted": false, "canupvote": true, "discussion": true,
+        "questions": [{"id": 9, "text": "How large was the sample?", "reply": {"id": 10, "text": "450 people."}, "canreply": false, "moderate": true}],
+        "hasquestions": true, "canask": true, "canflag": true, "maxlength": 300, "moderate": true, "hidden": false, "revised": "",
+        "flags": [{"text": "Names a person."}], "hasflags": true,
+        "reasons": [{"text": "It names its sources.", "won": true}], "hasreasons": true
+    }
+}}
+<article class="mpc-response" data-response="{{id}}">
+    <div class="mpc-card-head">
+        <span>{{alias}}{{#top}} · {{top}}{{/top}}{{#own}} · {{#str}}yours, mod_peercheck{{/str}}{{/own}}</span>
+        {{#pick}}<span class="mpc-pill mpc-pill-pick">{{#str}}instructorpick, mod_peercheck{{/str}}</span>{{/pick}}
+        {{#hidden}}<span class="mpc-pill">{{#str}}statushidden, mod_peercheck{{/str}}</span>{{/hidden}}
+    </div>
+    <h3 class="mpc-headline">{{headline}}</h3>
+    <div class="mpc-text">{{{content}}}</div>
+    {{#revised}}
+        <details class="mpc-details">
+            <summary>{{#str}}improvedanswer, mod_peercheck{{/str}}</summary>
+            <div class="mpc-text">{{{revised}}}</div>
+        </details>
+    {{/revised}}
+    <div class="mpc-actions">
+        {{> mod_peercheck/upvote }}
+        {{#canflag}}
+            <button type="button" class="btn btn-link btn-sm mpc-flag" data-mpc="flag" data-id="{{id}}">{{#str}}flag, mod_peercheck{{/str}}</button>
+        {{/canflag}}
+    </div>
+    {{#moderate}}
+        <div class="mpc-actions mpc-moderation">
+            {{#pick}}
+                <button type="button" class="btn btn-secondary btn-sm" data-mpc="moderate" data-action="unpick" data-id="{{id}}">{{!
+                    }}{{#str}}unpick, mod_peercheck{{/str}}</button>
+            {{/pick}}
+            {{^pick}}
+                <button type="button" class="btn btn-secondary btn-sm" data-mpc="moderate" data-action="pick" data-id="{{id}}">{{!
+                    }}{{#str}}pick, mod_peercheck{{/str}}</button>
+            {{/pick}}
+            {{#hidden}}
+                <button type="button" class="btn btn-secondary btn-sm" data-mpc="moderate" data-action="show" data-id="{{id}}">{{!
+                    }}{{#str}}showresponse, mod_peercheck{{/str}}</button>
+            {{/hidden}}
+            {{^hidden}}
+                <button type="button" class="btn btn-secondary btn-sm" data-mpc="moderate" data-action="hide" data-id="{{id}}">{{!
+                    }}{{#str}}hideresponse, mod_peercheck{{/str}}</button>
+            {{/hidden}}
+        </div>
+        {{#hasflags}}
+            <section class="mpc-section">
+                <h4>{{#str}}flags, mod_peercheck{{/str}}</h4>
+                <ul>
+                    {{#flags}}
+                        <li>{{#text}}{{text}}{{/text}}{{^text}}{{#str}}flagnoreason, mod_peercheck{{/str}}{{/text}}</li>
+                    {{/flags}}
+                </ul>
+                <button type="button" class="btn btn-secondary btn-sm" data-mpc="moderate" data-action="clearflags" data-id="{{id}}">{{!
+                    }}{{#str}}clearflags, mod_peercheck{{/str}}</button>
+            </section>
+        {{/hasflags}}
+    {{/moderate}}
+    {{#discussion}}
+        <section class="mpc-section">
+            <h4>{{#str}}questions, mod_peercheck{{/str}}</h4>
+            {{^hasquestions}}<p class="mpc-help">{{#str}}noquestions, mod_peercheck{{/str}}</p>{{/hasquestions}}
+            {{#questions}}
+                <div class="mpc-question">
+                    <p><strong>{{#str}}peerasks, mod_peercheck{{/str}}</strong> {{text}}</p>
+                    {{#reply}}<p class="mpc-reply"><strong>{{#str}}authorreplies, mod_peercheck{{/str}}</strong> {{text}}</p>{{/reply}}
+                    {{#canreply}}
+                        <div class="mpc-write">
+                            <label class="mpc-sr" for="mpc-reply-{{id}}">{{#str}}reply, mod_peercheck{{/str}}</label>
+                            <input type="text" class="form-control" id="mpc-reply-{{id}}" maxlength="{{maxlength}}" autocomplete="off">
+                            <button type="button" class="btn btn-secondary" data-mpc="write" data-parent="{{id}}" data-field="mpc-reply-{{id}}">{{!
+                                }}{{#str}}reply, mod_peercheck{{/str}}</button>
+                        </div>
+                    {{/canreply}}
+                    {{#moderate}}
+                        <button type="button" class="btn btn-link btn-sm" data-mpc="deletemessage" data-id="{{id}}">{{#str}}deletequestion, mod_peercheck{{/str}}</button>
+                    {{/moderate}}
+                </div>
+            {{/questions}}
+            {{#canask}}
+                <div class="mpc-write">
+                    <label class="mpc-sr" for="mpc-ask">{{#str}}askauthor, mod_peercheck{{/str}}</label>
+                    <input type="text" class="form-control" id="mpc-ask" maxlength="{{maxlength}}" autocomplete="off"
+                        placeholder="{{#str}}askauthor, mod_peercheck{{/str}}">
+                    <button type="button" class="btn btn-secondary" data-mpc="write" data-parent="0" data-field="mpc-ask">{{#str}}ask, mod_peercheck{{/str}}</button>
+                </div>
+            {{/canask}}
+        </section>
+    {{/discussion}}
+    {{#hasreasons}}
+        <section class="mpc-section">
+            <h4>{{#str}}reasons, mod_peercheck{{/str}}</h4>
+            {{#reasons}}{{> mod_peercheck/reason }}{{/reasons}}
+        </section>
+    {{/hasreasons}}
+</article>

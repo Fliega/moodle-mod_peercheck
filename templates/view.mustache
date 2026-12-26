@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_peercheck/view
+
+    Frame of the activity. The content changes without loading the page again.
+
+    Example context (json):
+    {
+        "content": "<p>Current state</p>",
+        "reload": false
+    }
+}}
+<div class="mpc" data-region="mpc-root"{{#reload}} data-reload="1"{{/reload}}>
+    <noscript><p class="mpc-note">{{#str}}needjavascript, mod_peercheck{{/str}}</p></noscript>
+    <div data-region="mpc-message" class="mpc-message" role="alert"></div>
+    <div data-region="mpc-state">{{{content}}}</div>
+    <dialog class="mpc-drawer" data-region="mpc-drawer" aria-label="{{#str}}response, mod_peercheck{{/str}}">
+        <div class="mpc-drawer-bar">
+            <button type="button" class="btn btn-link mpc-close" data-mpc="close">{{#str}}closebuttontitle, core{{/str}}</button>
+        </div>
+        <div data-region="mpc-drawer-message" class="mpc-message" role="alert"></div>
+        <div data-region="mpc-drawer-content"></div>
+    </dialog>
+    <dialog class="mpc-ask" data-region="mpc-ask" aria-labelledby="mpc-ask-title">
+        <form method="dialog">
+            <h3 id="mpc-ask-title" data-region="mpc-ask-title"></h3>
+            <p data-region="mpc-ask-text"></p>
+            <div class="mpc-field" data-region="mpc-ask-field">
+                <label for="mpc-ask-input">{{#str}}flagreason, mod_peercheck{{/str}}</label>
+                <textarea class="form-control" id="mpc-ask-input" rows="3" maxlength="300"></textarea>
+            </div>
+            <div class="mpc-actions">
+                <button type="submit" class="btn btn-primary" value="yes" data-region="mpc-ask-yes"></button>
+                <button type="submit" class="btn btn-secondary" value="no">{{#str}}cancel, core{{/str}}</button>
+            </div>
+        </form>
+    </dialog>
+</div>

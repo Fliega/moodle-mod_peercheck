@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_peercheck/comparing
+
+    One pair of responses and the vote.
+
+    Example context (json):
+    {
+        "state": "drafting", "progress": "0 of 3 steps completed", "alias": "Stoic Kepler", "k12": false,
+        "steps": [{"number": 1, "label": "Write", "done": false, "current": true}],
+        "comparisonid": 5, "prompt": "Which response gives the stronger evidence?", "counter": "Pair 1 of 3", "percent": 0, "wait": 15,
+        "minrationale": 40, "maxrationale": 1000,
+        "responses": [
+            {"id": 1, "letter": "A", "headline": "Sleep improves memory", "content": "<p>Text</p>"},
+            {"id": 2, "letter": "B", "headline": "Sleep is overrated", "content": "<p>Text</p>"}
+        ],
+        "chips": [{"chip": "evidence", "label": "It shows clearer evidence, because"}]
+    }
+}}
+{{> mod_peercheck/steps }}
+<form class="mpc-deck" data-region="mpc-deck" data-comparison="{{comparisonid}}" data-wait="{{wait}}" data-min="{{minrationale}}"
+    data-k12="{{#k12}}1{{/k12}}">
+    <div class="mpc-deck-head">
+        <h3 id="mpc-prompt" tabindex="-1">{{prompt}}</h3>
+        <span class="mpc-pill">{{counter}}</span>
+    </div>
+    <div class="mpc-meter" aria-hidden="true"><div class="mpc-meter-bar" style="width: {{percent}}%"></div></div>
+    <div class="mpc-pair" role="radiogroup" aria-labelledby="mpc-prompt">
+        {{#responses}}
+            <div class="mpc-option">
+                <div class="mpc-option-head">
+                    <span class="mpc-letter" aria-hidden="true">{{letter}}</span>
+                    <strong class="mpc-headline">{{headline}}</strong>
+                </div>
+                <div class="mpc-text">{{{content}}}</div>
+                <div class="mpc-option-foot">
+                    <label class="mpc-choose" for="mpc-choice-{{letter}}">
+                        <input type="radio" name="winner" id="mpc-choice-{{letter}}" value="{{id}}">
+                        {{#str}}choose, mod_peercheck, {{letter}}{{/str}}
+                    </label>
+                    <button type="button" class="btn btn-link btn-sm mpc-flag" data-mpc="flag" data-id="{{id}}" disabled>{{!
+                        }}{{#str}}flagletter, mod_peercheck, {{letter}}{{/str}}</button>
+                </div>
+            </div>
+        {{/responses}}
+    </div>
+    <div class="mpc-panel">
+        <div role="group" aria-labelledby="mpc-chips-title">
+            <p class="mpc-label" id="mpc-chips-title">
+                {{#k12}}{{#str}}chips_k12, mod_peercheck{{/str}}{{/k12}}{{^k12}}{{#str}}chips_highered, mod_peercheck{{/str}}{{/k12}}
+            </p>
+            <div class="mpc-chips">
+                {{#chips}}
+                    <button type="button" class="mpc-chip" data-mpc="chip" data-chip="{{chip}}" aria-pressed="false" disabled>{{label}}</button>
+                {{/chips}}
+            </div>
+        </div>
+        <div class="mpc-field">
+            <label for="mpc-rationale">
+                {{#k12}}{{#str}}rationale_k12, mod_peercheck{{/str}}{{/k12}}{{^k12}}{{#str}}rationale, mod_peercheck{{/str}}{{/k12}}
+            </label>
+            <textarea class="form-control" id="mpc-rationale" name="rationale" rows="3" maxlength="{{maxrationale}}"></textarea>
+            {{^k12}}
+                <p class="mpc-help"><span data-region="mpc-chars">0</span> / {{#str}}minchars, mod_peercheck, {{minrationale}}{{/str}}</p>
+            {{/k12}}
+        </div>
+        <div class="mpc-actions">
+            <button type="button" class="btn btn-primary" data-mpc="vote" disabled>{{#str}}submitvote, mod_peercheck{{/str}}</button>
+            <span class="mpc-help" data-region="mpc-wait"></span>
+        </div>
+    </div>
+</form>

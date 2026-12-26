@@ -1,0 +1,114 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_peercheck/insights
+
+    Results of a learner.
+
+    Example context (json):
+    {
+        "state": "drafting", "progress": "0 of 3 steps completed", "alias": "Stoic Kepler", "k12": false,
+        "steps": [{"number": 1, "label": "Write", "done": false, "current": true}],
+        "calibration": {"confidence": 85, "percentile": 82, "top": 18, "verdict": "well", "verdictname": "Well calibrated",
+            "verdicttext": "Your self-assessment is close to the view of your peers.", "well": true, "final": false},
+        "ownid": 4, "reasons": [{"text": "It names its sources.", "won": true}], "hasreasons": true,
+        "pack": true, "packurl": "#", "packpdf": "#", "packdate": "", "revision": false,
+        "feed": {
+            "sort": "top", "restricted": false, "first": true, "more": true, "nextpage": 1,
+            "sorts": [{"name": "top", "label": "Top ranked", "selected": true}],
+            "cards": [{"id": 4, "alias": "Stoic Kepler", "top": "Top 5%", "pick": true, "own": false,
+                "headline": "Timing predicts attrition", "preview": "Across three trials", "upvotes": 38, "upvoted": false, "canupvote": true}]
+        }
+    }
+}}
+{{> mod_peercheck/steps }}
+<div class="mpc-top">
+    {{^k12}}
+        <section class="mpc-panel mpc-panel-accent">
+            <h3>{{#str}}calibration, mod_peercheck{{/str}}</h3>
+            {{#calibration}}
+                <div class="mpc-calibration-figures">
+                    <span>{{#str}}yourconfidence, mod_peercheck{{/str}} <strong>{{confidence}}%</strong></span>
+                    <span>{{#str}}yourrank, mod_peercheck{{/str}} <strong>{{#str}}topshare, mod_peercheck, {{top}}{{/str}}</strong></span>
+                </div>
+                <div class="mpc-track" aria-hidden="true">
+                    <span class="mpc-track-peers" style="left: {{percentile}}%"></span>
+                    <span class="mpc-track-own" style="left: {{confidence}}%"></span>
+                </div>
+                <p class="mpc-help">{{#str}}tracklegend, mod_peercheck, {{percentile}}{{/str}}</p>
+                <p><span class="mpc-pill{{#well}} mpc-pill-good{{/well}}{{^well}} mpc-pill-pick{{/well}}">{{verdictname}}</span> {{verdicttext}}</p>
+                {{^final}}<p class="mpc-help">{{#str}}provisional, mod_peercheck{{/str}}</p>{{/final}}
+            {{/calibration}}
+            {{^calibration}}<p>{{#str}}nocalibration, mod_peercheck{{/str}}</p>{{/calibration}}
+        </section>
+    {{/k12}}
+    {{#revision}}
+        <section class="mpc-panel mpc-panel-accent" data-region="mpc-revision">
+            <h3>{{#str}}levelup, mod_peercheck{{/str}}</h3>
+            {{#canstart}}
+                <p>{{#str}}levelup_desc, mod_peercheck, {{time}}{{/str}}</p>
+                <button type="button" class="btn btn-primary" data-mpc="revise">{{#str}}levelupstart, mod_peercheck{{/str}}</button>
+            {{/canstart}}
+            {{#running}}
+                <p class="mpc-timer">{{#str}}timeleft, mod_peercheck{{/str}} <strong data-region="mpc-timer" data-left="{{secondsleft}}"></strong></p>
+                <div class="mpc-field">
+                    <label for="mpc-revision">{{#str}}improvedanswer, mod_peercheck{{/str}}</label>
+                    <textarea class="form-control mpc-textarea" id="mpc-revision" rows="8">
+{{content}}</textarea>
+                </div>
+                <button type="button" class="btn btn-primary" data-mpc="saverevision">{{#str}}saverevision, mod_peercheck{{/str}}</button>
+            {{/running}}
+            {{^running}}
+                {{#revised}}
+                    <h4>{{#str}}improvedanswer, mod_peercheck{{/str}}</h4>
+                    <div class="mpc-text">{{{revised}}}</div>
+                    <details class="mpc-details">
+                        <summary>{{#str}}firstanswer, mod_peercheck{{/str}}</summary>
+                        <div class="mpc-text">{{{original}}}</div>
+                    </details>
+                {{/revised}}
+                {{^revised}}{{^canstart}}<p>{{#str}}levelupover, mod_peercheck{{/str}}</p>{{/canstart}}{{/revised}}
+            {{/running}}
+        </section>
+    {{/revision}}
+    <section class="mpc-panel">
+        <h3>{{#str}}exampreparation, mod_peercheck{{/str}}</h3>
+        {{#pack}}
+            <p>{{#str}}studypack_desc, mod_peercheck{{/str}}</p>
+            <div class="mpc-actions">
+                <a class="btn btn-secondary" href="{{packurl}}">{{#str}}studypackopen, mod_peercheck{{/str}}</a>
+                <a class="btn btn-secondary" href="{{packpdf}}">{{#str}}studypackpdf, mod_peercheck{{/str}}</a>
+            </div>
+        {{/pack}}
+        {{^pack}}<p>{{#str}}studypacklater, mod_peercheck, {{packdate}}{{/str}}</p>{{/pack}}
+    </section>
+</div>
+<section class="mpc-section">
+    <h3>{{#str}}feedbackreceived, mod_peercheck{{/str}}</h3>
+    {{#hasreasons}}
+        {{#reasons}}{{> mod_peercheck/reason }}{{/reasons}}
+    {{/hasreasons}}
+    {{^hasreasons}}<p class="mpc-help">{{#str}}nofeedback, mod_peercheck{{/str}}</p>{{/hasreasons}}
+    <button type="button" class="btn btn-link mpc-read" data-mpc="open" data-id="{{ownid}}">{{#str}}openown, mod_peercheck{{/str}}</button>
+</section>
+<section class="mpc-section">
+    <h3>{{#str}}exemplars, mod_peercheck{{/str}}</h3>
+    <p class="mpc-help">
+        {{#k12}}{{#str}}exemplars_k12, mod_peercheck{{/str}}{{/k12}}{{^k12}}{{#str}}exemplars_highered, mod_peercheck{{/str}}{{/k12}}
+    </p>
+    <div data-region="mpc-feed">{{#feed}}{{> mod_peercheck/feed }}{{/feed}}</div>
+</section>

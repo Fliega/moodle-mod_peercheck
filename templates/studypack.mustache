@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_peercheck/studypack
+
+    Study pack for the screen and for printing.
+
+    Example context (json):
+    {
+        "title": "Week 4", "course": "Research Methods", "date": "26 December 2026", "pdfurl": "#", "hasentries": true,
+        "entries": [{"alias": "Stoic Kepler", "headline": "Timing predicts attrition", "content": "<p>Text</p>", "pick": true,
+            "top": "Top 5%", "reasons": ["It names its sources."], "hasreasons": true}]
+    }
+}}
+<div class="mpc mpc-pack" data-region="mpc-pack">
+    <div class="mpc-pack-head">
+        <div>
+            <h3>{{#str}}studypack, mod_peercheck{{/str}}</h3>
+            <p class="mpc-help">{{course}} · {{title}} · {{date}}</p>
+        </div>
+        {{#hasentries}}
+            <div class="mpc-actions mpc-noprint">
+                <button type="button" class="btn btn-secondary" data-mpc="print" disabled>{{#str}}print, mod_peercheck{{/str}}</button>
+                <a class="btn btn-secondary" href="{{pdfurl}}">{{#str}}studypackpdf, mod_peercheck{{/str}}</a>
+            </div>
+        {{/hasentries}}
+    </div>
+    {{^hasentries}}<p class="mpc-note">{{#str}}packempty, mod_peercheck{{/str}}</p>{{/hasentries}}
+    {{#entries}}
+        <article class="mpc-panel mpc-pack-entry">
+            <div class="mpc-card-head">
+                <span>{{alias}}{{#top}} · {{top}}{{/top}}</span>
+                {{#pick}}<span class="mpc-pill mpc-pill-pick">{{#str}}instructorpick, mod_peercheck{{/str}}</span>{{/pick}}
+            </div>
+            <h4 class="mpc-headline">{{headline}}</h4>
+            <div class="mpc-text">{{{content}}}</div>
+            {{#hasreasons}}
+                <p class="mpc-label">{{#str}}whypeers, mod_peercheck{{/str}}</p>
+                <ul>{{#reasons}}<li>{{.}}</li>{{/reasons}}</ul>
+            {{/hasreasons}}
+        </article>
+    {{/entries}}
+</div>
