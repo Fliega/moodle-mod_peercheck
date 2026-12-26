@@ -42,6 +42,8 @@ leaves the server, and no AI service is involved.
 - A short revision at the end, in which learners improve their own answer
 - A list of blocked words, set by the administrator
 
+![Results in the K-12 guided mode with the button to improve the own answer](docs/screenshots/school.png)
+
 **For teachers**
 
 - Three presets: exit ticket, seminar synthesis, critique of code or proofs
