@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The unit tests also run on PHP 8.1. Nothing changes for users.
+
 ## 1.0.0
 
 First release.

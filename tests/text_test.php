@@ -105,11 +105,17 @@ final class text_test extends \advanced_testcase {
         $this->resetAfterTest();
         $start = hrtime(true);
         $memory = memory_get_usage();
-        memory_reset_peak_usage();
+        $measurable = function_exists('memory_reset_peak_usage');
+        if ($measurable) {
+            // PHP 8.2 and later.
+            memory_reset_peak_usage();
+        }
         $html = text::render($text . ' end', \core\context\system::instance());
         $this->assertStringContainsString('end', $html);
         $this->assertLessThan(5, (hrtime(true) - $start) / 1e9);
-        $this->assertLessThan(48 * 1024 * 1024, memory_get_peak_usage() - $memory);
+        if ($measurable) {
+            $this->assertLessThan(48 * 1024 * 1024, memory_get_peak_usage() - $memory);
+        }
     }
 
     /**
