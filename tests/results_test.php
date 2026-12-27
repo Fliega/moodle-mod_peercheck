@@ -361,6 +361,25 @@ final class results_test extends base_testcase {
     }
 
     /**
+     * The PDF has a font with the letters of the responses, and the font of the site comes first.
+     */
+    public function test_pdf_font(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/pdflib.php');
+        $this->assertSame('freesans', studypack::pdf_font(new \pdf(), 'Größe, Ελληνικά, p<0.05'));
+        $arabic = "\u{0645}\u{0631}\u{062D}\u{0628}\u{0627} \u{7D30} \u{1F600}";
+        $document = new \pdf();
+        $this->assertSame('freeserif', studypack::pdf_font($document, $arabic));
+        // Chinese characters and emojis beside Arabic letters gave a PHP warning.
+        $document->SetFont('freeserif', '', 10);
+        $document->AddPage();
+        $document->writeHTML(studypack::printable("<p>{$arabic}</p>"));
+        $this->assertStringStartsWith('%PDF', $document->Output('', 'S'));
+        $CFG->pdfexportfont = 'kozminproregular';
+        $this->assertSame('kozminproregular', studypack::pdf_font(new \pdf(), $arabic));
+    }
+
+    /**
      * Upvotes, questions and replies.
      */
     public function test_interactions(): void {

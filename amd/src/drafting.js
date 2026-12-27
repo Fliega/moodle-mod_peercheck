@@ -37,7 +37,7 @@ const SAVE_EVERY = 20000;
 const WORDS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{L}\p{N}][\p{L}\p{M}\p{N}'\u2019_-]*/gu;
 
 /** @type {{pastes: number, seconds: number, touched: number, dirty: boolean, confident: boolean}} */
-const draft = {pastes: 0, seconds: 0, touched: 0, dirty: false, confident: false};
+const draft = {pastes: 0, seconds: 0, touched: 0, dirty: false, sending: false, confident: false};
 
 /**
  * Values of the form for the server.
@@ -90,6 +90,8 @@ const save = async(form, strings) => {
         return;
     }
     draft.dirty = false;
+    // If the session has ended, Moodle opens the login page and this request never gets an answer.
+    draft.sending = true;
     const status = region('saved', form);
     try {
         await send('save_draft', values(form));
@@ -98,6 +100,7 @@ const save = async(form, strings) => {
         draft.dirty = true;
         status.textContent = strings.draftnotsaved;
     }
+    draft.sending = false;
 };
 
 /**
@@ -105,7 +108,7 @@ const save = async(form, strings) => {
  *
  * @returns {boolean}
  */
-export const isDirty = () => draft.dirty;
+export const isDirty = () => draft.dirty || draft.sending;
 
 /**
  * Forgets the state of the form after it was handed in.

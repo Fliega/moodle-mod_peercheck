@@ -79,8 +79,22 @@ grades that depend on the ranking, use more pairs and look at the reliability fi
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | None |
+
+## Quality
+
+| What | How much (version 1.0.2) |
+| --- | --- |
+| Unit tests | 64 tests with 378 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
+| Browser tests | 8 scenarios with 150 steps in Chrome, on Moodle 5.3 |
+| Trial with learners | 66 and 300 learners with 132 and 597 comparisons in one activity; all grades equal the formula |
+| At the same moment | 30 votes in 0.9 seconds, none lost or counted twice |
+| Access | Services called as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
+| Failures | Ended session, network switched off, server with 7 seconds for each answer, response hidden during a comparison |
+
+Not tested: Firefox and Safari, a screen reader, MySQL, and more than 30 people at the same moment. The figures come from a test
+site and do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) describes the cases and the test data.
 
 ## Installation
 
@@ -139,6 +153,8 @@ grade in the gradebook, the results of the learners are held back until you show
 - Responses are text. Files and pictures cannot be attached.
 - Positions are shown from five compared responses on.
 - The Moodle App opens the activity in the browser.
+- Emojis are boxes in the PDF. Chinese, Japanese and Korean letters need a font for PDF files that the administrator sets
+  with `$CFG->pdfexportfont`.
 - LaTeX needs a filter such as MathJax. In the PDF, formulas appear as source text.
 
 ## Support and contributing
