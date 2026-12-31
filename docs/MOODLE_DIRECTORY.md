@@ -10,7 +10,7 @@ Peer assessment activity for Moodle: students write an answer, compare pairs of 
 
 ## Description
 
-`Activity` `mod/peercheck`
+`Activity [mod/peercheck]`
 
 Which of these two answers is stronger, and why? Students find this easier than giving marks, and they learn from it. PeerCheck is a Moodle activity for peer assessment and needs no other plugin.
 
