@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,67 +6,61 @@ PeerCheck: peer assessment by comparison
 
 ## Short summary
 
-Free peer assessment activity for Moodle 4.5 to 5.3: students write, compare anonymous pairs and get written peer feedback, a ranking and a grade. Comparative judgement for higher education and schools.
+Peer assessment activity for Moodle: students write an answer, compare pairs of anonymous answers and give reasons. The result is peer feedback, a ranking and, if you want, a grade. Comparative judgement, Moodle 4.5 to 5.3.
 
 ## Description
 
-### Peer feedback that students can give
+Try this with a colleague. Take one student answer and give it a mark out of ten, each of you alone. You will probably not agree. Now take two answers and ask which one is stronger. That is much easier, and it is easier for students too.
 
-Many students find it hard to mark the work of others with a rubric. Most of them can tell which of two answers is stronger, and say why. PeerCheck is a peer assessment and peer review activity built on this idea, known as comparative judgement.
+PeerCheck is a Moodle activity for peer assessment that asks only this second question. Each student writes a short answer. Then they see a few pairs of answers from the others, without names, choose the stronger one and write why. Afterwards the authors read these reasons.
 
-Each student writes a short response. Then the activity shows pairs of anonymous responses, and the student chooses the stronger one and gives a reason. Only after that do the results open. Everybody who wants to read has contributed first.
+**What a student gets out of it**
 
-### What students get
+Before submitting, students say how strong they think their own answer is. Later they see this beside the view of the others. Somebody who said 80% and lands at 40% has something to think about, and the reasons say where to begin.
 
-- The reasons peers gave when they compared the student's response
-- A calibration check that puts the student's own confidence next to the view of the peers
-- The responses of the cohort, sorted by rank, discussion or disagreement, with upvotes and questions to the author
-- A study pack for exam revision with the strongest answers and the best reasons, as a page or PDF
+At the end, the strongest answers, the ones you picked and the best reasons become a study pack, as a page or PDF.
 
-### What teachers get
+**A class of 30, in numbers**
 
-- Three presets: a 10-minute exit ticket, a weekly seminar synthesis, and a critique of code or proofs
-- A grade from three parts whose weights you set: submitting, comparing, and the position in the ranking
-- A report with progress, position, confidence, writing time, reading time and every single choice, with download
-- A reliability figure for the ranking. It tells you whether the order is stable enough to count towards a grade
-- Instructor picks, hiding of responses, and reports from students about a response
+Everybody compares three pairs. That makes 90 comparisons with two answers each, so every answer is looked at about six times. This is good for feedback. For a ranking it is a rough order and no more.
 
-### A guided mode for schools
+The grade has three parts: 40% for the answer, 40% for comparing and 20% for the place in the ranking. A student who wrote an answer, compared all three pairs and stands at 60 out of 100 in the ranking gets 40 + 40 + 12, so 92%. With only two of the three pairs it would be about 79%. You can change these weights. If the ranking should count for more, let everybody compare more pairs, and look at the reliability in the report before you trust the order.
 
-The K-12 mode replaces long written reasons with sentence starters. Pupils see the five strongest answers of the class and no low rank of their own. An optional countdown keeps the task short, and at the end pupils can improve their first answer. A list of blocked words is checked before a text is saved.
+**But they will just click**
 
-### Fair by design
+Some will try. A pair has to be open for 15 seconds before a choice counts, and the server measures this. A reason is required, and the same reason twice is refused. If somebody decides against everybody else most of the time, their choices count less.
 
-Pairs are drawn on the server, so that every response gets a similar number of comparisons. A pair has to be open for a minimum time, a reason is required, and repeated reasons are refused. If someone chooses against the rest of the cohort most of the time, their choices count less.
+**For younger students**
 
-### One complete edition
+There is a guided mode for schools. Pupils finish a sentence instead of writing a long reason. They see only the five strongest answers and never a low place of their own, and at the end they have a few minutes to improve what they wrote. The administrator can add words that are not allowed.
 
-Everything described here is part of the plugin. It is free under the GPL, has no fee per student and no limit on courses or participants. It runs on your own Moodle site: no other account, no external server, no AI service.
+**Plan the two dates**
 
-### Quick start
+A student can start comparing only when at least two others have submitted. So set "Responses due" some days before the activity closes. If you forget this, the last ones to write have nobody left to compare them.
 
-1. Install the plugin and complete the upgrade. Cron has to run, because a task calculates ratings and grades.
-2. In a course, add the activity PeerCheck and choose a preset.
-3. Describe the task. Set the date for responses earlier than the end of the activity, so that there is time to compare.
-4. Choose the number of pairs. Three to five are common.
-5. Follow the progress in the report and mark good examples as instructor picks.
+**What does not work**
 
-### Permissions
+Answers are text, with formulas and code if you like, but without files or pictures. The order appears once five answers have been compared. In the Moodle app the activity opens in the browser. I have tried it with 300 test students in Chrome, not in Firefox or Safari and not with a screen reader.
 
-By default, students write and compare. Teachers, also without editing rights, see the report, pick and hide responses, delete questions and start a new calculation. Editing teachers and managers add the activity. With separate groups, students compare within their group, and teachers without access to all groups see only their own groups.
+**Getting it ready**
 
-### Privacy and GDPR
+Install the plugin and make sure that cron runs, because it calculates the ranking and the grades. PeerCheck needs no companion plugin. Add the activity to a course and begin with one of the three presets: an exit ticket of ten minutes, a weekly seminar text, or a critique of code or proofs.
 
-Students see pseudonyms, teachers see names. The Moodle Privacy API is implemented with export and deletion. When a person is deleted, their response, reasons and messages are removed, and their bare choices stay without a name so that the results of others do not change.
+**Who knows whose answer it is?**
 
-The report shows the writing time and how often a student pasted a longer text. Students are told so before they write, and the pasted text is not recorded. The plugin sends no data to other servers.
+The teacher does, the other students do not. The report also shows how long somebody wrote and how often they pasted a longer text at once, but not what they pasted. Students are told so before they write. Take it as a hint and not as proof.
 
-### Limits
+Nothing is sent to another server, and no AI is involved. When a person is deleted through the Privacy API, their answer and reasons go. Their bare choices stay without a name, so that the results of the others do not change.
 
-- The first students wait until at least two other responses are there.
-- Responses are text with Markdown, LaTeX and code. Files cannot be attached.
-- With three pairs per student a response is compared about six times. That is enough for feedback and a rough order. Use more pairs if the ranking has a large weight in the grade.
-- The Moodle App opens the activity in the browser.
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. PeerCheck. Why is the sky blue, and which of two answers is stronger? A learner chooses answer B and says why. From many such choices comes a ranking under pseudonyms, with B in third place.
+2. A learner compares two anonymous answers to the same question, chooses the stronger one and writes down the reason.
+3. The result for the learner: how sure they were compared with the view of the others, and the reasons classmates gave for preferring the answer.
+4. The overview for teachers: 55 of 60 answers, 270 comparisons, how reliable the order is, and the answers ranked by the class.
+5. The study pack for exam preparation: the strongest answers with the reasons why others preferred them, to print or download.
 
 ## Tags
 
