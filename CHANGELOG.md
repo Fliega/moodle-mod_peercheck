@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Every template and stylesheet names its copyright holder and licence, as Moodle asks for. Nothing changes in use.
+
 ## 1.0.3
 
 - When the login ends while somebody writes, compares or asks a question, the page stays with the text and says what to do. After
