@@ -24,7 +24,7 @@ use mod_peercheck\local\pool;
  * One row for each learner.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,7 +39,7 @@ class learners extends base {
      */
     public function __construct(activity $activity, pool $pool, int $group, string $download) {
         parent::__construct('mod_peercheck_learners');
-        $this->is_downloading($download, clean_filename($activity->record->name), get_string('learners', 'mod_peercheck'));
+        $this->is_downloading($download, self::filename($activity), get_string('learners', 'mod_peercheck'));
         $k12 = $activity->is_k12();
         $columns = [
             'fullname' => get_string('fullname'),
@@ -154,10 +154,7 @@ class learners extends base {
      * @return string
      */
     public function col_draftseconds(\stdClass $row): string {
-        if (!$row->submissionid) {
-            return '-';
-        }
-        return $this->is_downloading() ? (string) $row->draftseconds : format_time((int) $row->draftseconds);
+        return $row->submissionid ? $this->duration((int) $row->draftseconds) : '-';
     }
 
     /**

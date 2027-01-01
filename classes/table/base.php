@@ -16,6 +16,8 @@
 
 namespace mod_peercheck\table;
 
+use mod_peercheck\local\activity;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/tablelib.php');
@@ -24,11 +26,22 @@ require_once($CFG->libdir . '/tablelib.php');
  * Shared parts of the tables in the report.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class base extends \table_sql {
+    /**
+     * Name of the file for a download, without the tags of names in several languages.
+     *
+     * @param activity $activity
+     * @return string
+     */
+    protected static function filename(activity $activity): string {
+        $options = ['context' => $activity->context, 'escape' => false];
+        return clean_filename(format_string($activity->record->name, true, $options));
+    }
+
     /**
      * Text of a person for the page or for a file.
      *
@@ -55,6 +68,19 @@ abstract class base extends \table_sql {
     }
 
     /**
+     * Length of time for the page, seconds for a file. For nothing at all, format_time() says "now".
+     *
+     * @param int $seconds
+     * @return string
+     */
+    protected function duration(int $seconds): string {
+        if ($this->is_downloading()) {
+            return (string) $seconds;
+        }
+        return $seconds ? format_time($seconds) : '0 ' . get_string('secs');
+    }
+
+    /**
      * Name with a link to the profile.
      *
      * @param \stdClass $row
@@ -62,6 +88,9 @@ abstract class base extends \table_sql {
      */
     public function col_fullname($row): string {
         global $COURSE;
+        if (!empty($row->deleted)) {
+            return get_string('deletedaccount', 'mod_peercheck');
+        }
         $name = $this->text(fullname($row));
         if ($this->is_downloading()) {
             return $name;

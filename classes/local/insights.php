@@ -20,7 +20,7 @@ namespace mod_peercheck\local;
  * What a person reads after comparing: own position, feedback and the responses of the cohort.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

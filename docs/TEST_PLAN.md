@@ -49,7 +49,8 @@ From the folder of Moodle:
 | One unit test | `vendor/bin/phpunit --filter test_studypack mod/peercheck/tests/results_test.php` | OK |
 | Browser | `php admin/tool/behat/cli/run.php --tags=@mod_peercheck` | all scenarios passed |
 | One scenario | add `--name="A draft is not given up"` | 1 scenario passed |
-| JavaScript and styles | `npx grunt amd stylelint gherkinlint` in the folder of the plugin | no errors, `amd/build` unchanged |
+| JavaScript | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node 22.15 or newer | `fail 0` |
+| Code style and build | `npx grunt amd stylelint gherkinlint` in the folder of the plugin | no errors, `amd/build` unchanged |
 
 ## Short round
 
@@ -108,6 +109,11 @@ About 15 minutes.
 - [ ] TP-46 With a scale instead of points, the grade is a value of the scale. (Unit test)
 - [ ] TP-47 Change the closing date after the end. Grades are calculated again, not lost.
 
+- [ ] TP-48 An activity with 3 pairs and the completion condition: a learner decides 2. Set the number of pairs to 2 and run the task.
+  The learner reads the results, and the activity is complete without another choice. (Unit test)
+- [ ] TP-49 As `peerN60`, open the activity after *Responses due*. Move the date into the future: the same person can write and compare.
+  (Browser test)
+
 ## Groups and refused access
 
 - [ ] TP-50 In "Seminar question", `peerN1` sees responses of Seminar 1 only, in pairs, cohort and study pack.
@@ -119,16 +125,32 @@ About 15 minutes.
 - [ ] TP-56 The source of the page for a learner holds random numbers for responses, no user numbers, names or ratings.
 - [ ] TP-57 Somebody who is not in the course and a visitor without a login get nowhere.
 
+- [ ] TP-58 Make a group "Chat" that is not for participation, with `peerNtutor` and somebody of Seminar 2. The report of the tutor
+  does not change. (Browser test)
+- [ ] TP-59 Move a learner who has an open pair to another group. The old pair is refused, and the next one comes from the new group.
+  (Unit test)
+
 ## Failures
 
-- [ ] TP-60 Write a draft, log out in a second tab, write on and wait 20 seconds. The browser asks before the login page opens;
-  choose to stay and copy the text. (Browser test)
+- [ ] TP-60 Write a draft, log out in a second tab, write on and wait 20 seconds. The page stays and says beside the button that you
+  are no longer logged in. Log in again in the second tab and go back: within 20 seconds the page says *Draft saved*. (Browser
+  test with a reason)
 - [ ] TP-61 Write a draft with the network switched off. The page says *Draft not saved* and saves it when the network is back.
 - [ ] TP-62 Write a reason and close the tab before *Submit choice*. The browser asks. After *Submit choice* it does not. (Browser
   test)
 - [ ] TP-63 With a server that needs 7 seconds for each answer, drafts are stored once and nothing is lost.
 - [ ] TP-64 A teacher hides a response while somebody compares it. The vote is refused with the hint to load the page again, and
   another pair appears.
+
+- [ ] TP-65 The same as TP-60, but somebody else logs in in the second tab. Nothing is stored in the name of that person. (JavaScript
+  test)
+- [ ] TP-69 As `peerN60`, write a draft in one tab, log out in a second one and stay there for a minute with the login page open. Log
+  in: the new login holds, and no request comes from the first tab before you go back to it. (JavaScript test)
+- [ ] TP-66 Stop the web server without closing its connections, or hold it in a debugger, and press *Submit choice*. After 30 seconds
+  the page says that the server did not answer, and the button works again. (JavaScript test)
+- [ ] TP-67 As the first learner of an activity, hand in and scroll down to the task while you wait. The page does not move, and a pair
+  appears within a minute after two others have written. (JavaScript test)
+- [ ] TP-68 Report a response, close it and open another one. The thanks for the report are gone. (JavaScript test)
 
 ## Backup, reset and privacy
 
@@ -140,6 +162,12 @@ About 15 minutes.
 - [ ] TP-74 Delete the data of `peerN1`. The positions of the others do not change.
 - [ ] TP-75 A study pack with Arabic letters: they are joined, emojis and Chinese letters are boxes. With
   `$CFG->pdfexportfont = 'kozminproregular'` the Chinese letters are printed.
+
+- [ ] TP-76 Delete the account of somebody who has compared. The report says *Deleted account* instead of the name. Run the task: the
+  table `grade_grades` has no new row for the account. (Unit test)
+- [ ] TP-77 Paste a text and submit it at once. The report shows a writing time of 0 or a few seconds, never "now".
+- [ ] TP-78 Switch an activity from higher education to K-12 while one learner writes, one compares and one reads. All three can go on,
+  and nobody sees a position. (Unit test)
 
 ## Real test
 

@@ -18,7 +18,7 @@
  * English texts of PeerCheck.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -74,6 +74,7 @@ $string['date_due'] = 'Responses due:';
 $string['date_due_past'] = 'Responses were due:';
 $string['date_open'] = 'Opens:';
 $string['date_open_past'] = 'Opened:';
+$string['deletedaccount'] = 'Deleted account';
 $string['deletequestion'] = 'Delete question';
 $string['draftnotsaved'] = 'Draft not saved. Trying again soon.';
 $string['draftsaved'] = 'Draft saved';
@@ -104,6 +105,8 @@ $string['error_submitted'] = 'You have already submitted your response.';
 $string['error_toolong'] = 'This text is too long. At most {$a} characters are allowed.';
 $string['error_weights'] = 'The three weights have to add up to 100.';
 $string['error_words'] = 'Enter a number from 0 to 5000.';
+$string['errorsession'] = 'You are no longer logged in. Your text is still on this page. Log in again in another tab of this browser, then come back and go on here.';
+$string['errortimeout'] = 'The server did not answer in time. Your text is still on this page. Try again in a moment.';
 $string['event_comparison_submitted'] = 'Pair decided';
 $string['event_report_viewed'] = 'Report viewed';
 $string['event_response_moderated'] = 'Response moderated';

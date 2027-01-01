@@ -24,7 +24,7 @@ use mod_peercheck\local\pool;
  * One row for each vote.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,7 +39,7 @@ class votes extends base {
      */
     public function __construct(activity $activity, pool $pool, int $group, string $download) {
         parent::__construct('mod_peercheck_votes');
-        $this->is_downloading($download, clean_filename($activity->record->name), get_string('comparisons', 'mod_peercheck'));
+        $this->is_downloading($download, self::filename($activity), get_string('comparisons', 'mod_peercheck'));
         $columns = [
             'fullname' => get_string('fullname'),
             'preferredalias' => get_string('preferredcolumn', 'mod_peercheck'),
@@ -65,7 +65,7 @@ class votes extends base {
                  ON o.id = CASE WHEN c.winnerid = c.submissionaid THEN c.submissionbid ELSE c.submissionaid END';
         $where = "c.peercheckid = :peercheckid AND c.timedecided > 0 AND $groups";
         $params['peercheckid'] = $activity->id;
-        $fields = "c.id, c.rationale, c.starterchip, c.dwellseconds, c.timedecided, c.reviewerid $names,
+        $fields = "c.id, c.rationale, c.starterchip, c.dwellseconds, c.timedecided, c.reviewerid, u.deleted $names,
             w.aliasname AS preferredalias, o.aliasname AS otheralias";
         $this->set_sql($fields, $from, $where, $params);
         $this->useridfield = 'reviewerid';
@@ -108,7 +108,7 @@ class votes extends base {
      * @return string
      */
     public function col_dwellseconds(\stdClass $row): string {
-        return $this->is_downloading() ? (string) $row->dwellseconds : format_time((int) $row->dwellseconds);
+        return $this->duration((int) $row->dwellseconds);
     }
 
     /**

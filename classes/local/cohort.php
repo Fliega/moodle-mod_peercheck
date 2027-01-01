@@ -20,7 +20,7 @@ namespace mod_peercheck\local;
  * All responses of an activity and who is compared with whom, read at once for calculations.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -42,11 +42,20 @@ class cohort {
      *
      * @param activity $activity
      */
-    public function __construct(activity $activity) {
+    public function __construct(
+        /** @var activity */
+        private readonly activity $activity
+    ) {
         global $DB;
-        $fields = 'id, userid, hidden, elorating, percentile, comparisoncount, wincount, reviewerweight, agreement';
-        $conditions = ['peercheckid' => $activity->id, 'submitted' => 1];
-        $this->submissions = $DB->get_records('peercheck_submissions', $conditions, 'id', $fields);
+        $this->submissions = $DB->get_records_sql(
+            'SELECT s.id, s.userid, s.hidden, s.elorating, s.percentile, s.comparisoncount, s.wincount, s.reviewerweight,
+                    s.agreement, u.deleted
+               FROM {peercheck_submissions} s
+               JOIN {user} u ON u.id = s.userid
+              WHERE s.peercheckid = ? AND s.submitted = 1
+           ORDER BY s.id',
+            [$activity->id]
+        );
         if ((int) groups_get_activity_groupmode($activity->cm) === SEPARATEGROUPS) {
             $this->read_groups($activity);
         }
@@ -103,6 +112,33 @@ class cohort {
             $peers += $this->visible[$group] ?? [];
         }
         return $peers;
+    }
+
+    /**
+     * Pairs each person has decided.
+     *
+     * @return int[] By user id
+     */
+    public function decided(): array {
+        global $DB;
+        $select = 'peercheckid = ? AND timedecided > 0 GROUP BY reviewerid';
+        $params = [$this->activity->id];
+        return $DB->get_records_select_menu('peercheck_comparisons', $select, $params, '', 'reviewerid, COUNT(1)');
+    }
+
+    /**
+     * Pairs the author of a response has to decide. Fewer in small cohorts, once no more responses can arrive.
+     *
+     * @param \stdClass $submission One of the responses above
+     * @return int
+     */
+    public function required(\stdClass $submission): int {
+        $required = (int) $this->activity->record->requiredpairs;
+        if ($this->activity->accepts_responses()) {
+            return $required;
+        }
+        $others = count(array_diff_key($this->peers((int) $submission->userid), [$submission->id => true]));
+        return min($required, intdiv($others * ($others - 1), 2));
     }
 
     /**

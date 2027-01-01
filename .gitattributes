@@ -14,3 +14,4 @@
 /SUPPORT.md export-ignore
 /docs/ export-ignore
 /tests/fixtures/ export-ignore
+/tests/js/ export-ignore

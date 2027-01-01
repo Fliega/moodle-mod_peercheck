@@ -26,7 +26,7 @@ use mod_peercheck\local\interactions;
  * Adds a question to the author of a response, or the reply of the author.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
