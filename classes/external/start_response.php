@@ -24,7 +24,7 @@ use mod_peercheck\local\submissions;
  * Starts a response and its time limit.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

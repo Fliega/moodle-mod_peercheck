@@ -20,7 +20,7 @@ namespace mod_peercheck\local;
  * Grade from three parts: response, comparisons and position in the cohort.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -52,24 +52,19 @@ class grades {
      * @return \stdClass[] By user
      */
     public static function for_gradebook(\stdClass $record, int $userid = 0): array {
-        global $DB;
         $activity = $record->grade && !empty($record->timefinalised) ? activity::from_record($record) : null;
         if (!$activity) {
             return [];
         }
-        $select = 'peercheckid = ? AND timedecided > 0 GROUP BY reviewerid';
-        $decided = $DB->get_records_select_menu('peercheck_comparisons', $select, [$activity->id], '', 'reviewerid, COUNT(1)');
         $cohort = new cohort($activity);
+        $decided = $cohort->decided();
         $grades = [];
         foreach ($cohort->submissions as $row) {
-            if ($userid && (int) $row->userid !== $userid) {
+            // Moodle has removed the grades of a deleted account. They must not come back.
+            if ($row->deleted || ($userid && (int) $row->userid !== $userid)) {
                 continue;
             }
-            $required = (int) $record->requiredpairs;
-            if (!$activity->accepts_responses()) {
-                $others = count(array_diff_key($cohort->peers((int) $row->userid), [$row->id => true]));
-                $required = min($required, intdiv($others * ($others - 1), 2));
-            }
+            $required = $cohort->required($row);
             $percent = self::percent(
                 $record,
                 $row->hidden ? 0 : 1,

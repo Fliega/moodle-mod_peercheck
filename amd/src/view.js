@@ -17,7 +17,7 @@
  * Page of the activity. Changes between writing, comparing and results without loading the page again.
  *
  * @module     mod_peercheck/view
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,6 +25,7 @@
 import {countdown, every, format, stopAll} from 'mod_peercheck/clock';
 import * as Comparing from 'mod_peercheck/comparing';
 import * as Drafting from 'mod_peercheck/drafting';
+import {prepare, runUnasked} from 'mod_peercheck/request';
 import {ask, load, region, run, say, send, setPage} from 'mod_peercheck/server';
 import {getStrings} from 'core/str';
 
@@ -41,11 +42,16 @@ const strings = {};
 
 /**
  * Loads the current state from the server.
+ *
+ * @param {boolean} quiet Whether the page looks by itself. It then only moves when there is something new.
  */
-const showState = async() => {
+const showState = async(quiet = false) => {
     const state = region('state');
     await load('state', {}, state);
     start(state);
+    if (quiet && region('waiting', state)) {
+        return;
+    }
     const heading = state.querySelector('h3');
     if (heading) {
         heading.tabIndex = -1;
@@ -80,7 +86,7 @@ const startRevision = (revision) => {
         timer.textContent = format(left);
         if (!left && !ended) {
             ended = true;
-            actions.saverevision(null);
+            runUnasked('revision', () => actions.saverevision(null));
         }
     });
 };
@@ -108,9 +114,17 @@ const start = (state) => {
         startRevision(revision);
     }
     if (region('waiting', state)) {
-        every(() => {
-            if (!document.hidden) {
-                actions.reload(null);
+        every(async() => {
+            if (document.hidden) {
+                return;
+            }
+            try {
+                await showState(true);
+            } catch (error) {
+                // A lost connection may be back at the next look. An ended session needs the person.
+                if (error.errorcode === 'errorsession') {
+                    say(error.message);
+                }
             }
         }, LOOK_EVERY);
     }
@@ -125,6 +139,8 @@ const openDrawer = async(token) => {
     const drawer = region('drawer');
     await load('response', {token}, region('drawer-content'));
     if (!drawer.open) {
+        // The message about the response that was shown before.
+        region('drawer-message').textContent = '';
         drawer.showModal();
     }
 };
@@ -166,7 +182,7 @@ const actions = {
         await send('start_response');
         await showState();
     }),
-    reload: (button) => run(button, strings.connectionerror, showState),
+    reload: (button) => run(button, strings.connectionerror, () => showState()),
     submit: (button) => run(button, strings.connectionerror, async() => {
         await send('submit_response', Drafting.values(button.closest('form')));
         Drafting.finish();
@@ -252,7 +268,7 @@ export const init = async(cmid, contextid) => {
     setPage(cmid, contextid, root);
     // The number of seconds is filled in later.
     const requests = KEYS.map((key) => ({key, component: 'mod_peercheck', param: key === 'readfirst' ? '{$a}' : null}));
-    const texts = await getStrings(requests);
+    const [texts] = await Promise.all([getStrings(requests), prepare()]);
     KEYS.forEach((key, i) => {
         strings[key] = texts[i];
     });

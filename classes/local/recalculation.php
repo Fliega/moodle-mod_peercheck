@@ -20,7 +20,7 @@ namespace mod_peercheck\local;
  * Calculates ratings, influence, positions and grades from all votes of an activity.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -162,17 +162,23 @@ class recalculation {
     }
 
     /**
-     * In small cohorts fewer pairs are enough once no more responses can arrive. Those learners complete the activity now.
+     * Completes the activity for learners who have enough pairs without another vote. That happens when a teacher asks for fewer
+     * pairs, and in small cohorts once no more responses can arrive.
      *
      * @param cohort $cohort
      */
     private function complete(cohort $cohort): void {
-        if ($this->activity->accepts_responses()) {
+        global $DB;
+        if (!$this->activity->record->completionsubmitandreview) {
             return;
         }
+        $select = 'coursemoduleid = ? AND completionstate > 0';
+        $done = $DB->get_fieldset_select('course_modules_completion', 'userid', $select, [$this->activity->cm->id]);
+        $done = array_fill_keys($done, true);
+        $decided = $cohort->decided();
         foreach ($cohort->submissions as $row) {
-            $others = count(array_diff_key($cohort->peers((int) $row->userid), [$row->id => true]));
-            if (intdiv($others * ($others - 1), 2) < (int) $this->activity->record->requiredpairs) {
+            $finished = ($decided[$row->userid] ?? 0) >= $cohort->required($row);
+            if ($finished && !$row->deleted && !isset($done[$row->userid])) {
                 completion::update($this->activity, (int) $row->userid);
             }
         }

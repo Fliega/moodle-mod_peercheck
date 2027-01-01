@@ -17,18 +17,14 @@
  * Calls to the server, messages and the small question window.
  *
  * @module     mod_peercheck/server
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {call as fetchMany} from 'core/ajax';
-import {loadFragment} from 'core/fragment';
 import Pending from 'core/pending';
 import {replaceNodeContents} from 'core/templates';
-
-/** @type {number} Milliseconds after which a call counts as failed. */
-const TIMEOUT = 30000;
+import {request, requestFragment} from 'mod_peercheck/request';
 
 /** @type {{cmid: number, contextid: number, root: HTMLElement|null}} */
 const page = {cmid: 0, contextid: 0, root: null};
@@ -56,29 +52,13 @@ export const setPage = (cmid, contextid, root) => {
 export const region = (name, parent) => (parent || page.root).querySelector(`[data-region="mpc-${name}"]`);
 
 /**
- * Fails when the server does not answer in time.
- *
- * @param {Promise} promise
- * @returns {Promise}
- */
-const withLimit = (promise) => {
-    let timer = 0;
-    const limit = new Promise((resolve, reject) => {
-        timer = window.setTimeout(() => reject(new Error('timeout')), TIMEOUT);
-    });
-    return Promise.race([Promise.resolve(promise), limit]).finally(() => window.clearTimeout(timer));
-};
-
-/**
  * Calls a web service of the plugin.
  *
  * @param {string} name Without the prefix
  * @param {object} args Without the course module id
  * @returns {Promise<object>}
  */
-export const send = (name, args = {}) => withLimit(
-    fetchMany([{methodname: `mod_peercheck_${name}`, args: {cmid: page.cmid, ...args}}])[0]
-);
+export const send = (name, args = {}) => request(`mod_peercheck_${name}`, {cmid: page.cmid, ...args});
 
 /**
  * Loads a part of the page and puts it into an element.
@@ -89,9 +69,7 @@ export const send = (name, args = {}) => withLimit(
  * @returns {Promise<void>}
  */
 export const load = async(name, args, target) => {
-    const part = await withLimit(new Promise((resolve, reject) => {
-        loadFragment('mod_peercheck', name, page.contextid, args).then((html, js) => resolve({html, js})).catch(reject);
-    }));
+    const part = await requestFragment(name, page.contextid, args);
     replaceNodeContents(target, part.html, part.js);
 };
 
@@ -104,9 +82,10 @@ export const load = async(name, args, target) => {
 export const say = (text, good = false) => {
     const drawer = region('drawer');
     const target = region(drawer.open ? 'drawer-message' : 'message');
+    const isnew = target.textContent !== text;
     target.textContent = text;
     target.classList.toggle('mpc-message-good', good);
-    if (text) {
+    if (text && isnew) {
         target.scrollIntoView({block: 'center'});
     }
 };

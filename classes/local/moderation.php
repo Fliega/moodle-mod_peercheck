@@ -22,7 +22,7 @@ use mod_peercheck\event\response_moderated;
  * What teachers do with responses: pick, hide, answer flags and delete questions.
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

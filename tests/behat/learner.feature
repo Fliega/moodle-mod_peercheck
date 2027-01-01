@@ -136,13 +136,53 @@ Feature: Writing, comparing and reading in a PeerCheck activity
     When I set the field "Why is it stronger?" to "It names the source."
     Then the browser should ask before the PeerCheck page is left
 
-  Scenario: A draft is not given up when the session ends while it is sent
+  Scenario: A reason survives the end of the login
+    Given the following "users" exist:
+      | username        | firstname | lastname    |
+      | marybrindlewood | Mary      | Brindlewood |
+    And the following "course enrolments" exist:
+      | user            | course | role    |
+      | marybrindlewood | C1     | student |
+    And the following "activities" exist:
+      | activity  | name       | course | idnumber | requiredpairs |
+      | peercheck | Sleep test | C1     | pc1      | 1             |
+    And the following "mod_peercheck > responses" exist:
+      | activity | user            | headline      |
+      | pc1      | marybrindlewood | First answer  |
+      | pc1      | student2        | Second answer |
+      | pc1      | student3        | Third answer  |
+    And I am on the "pc1" "peercheck activity" page logged in as "marybrindlewood"
+    And I click on "Response B is stronger" "radio"
+    And I set the field "Why is it stronger?" to "It names the source and says that p<0.05 is not enough."
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I press "Submit choice"
+    Then I should see "You are no longer logged in."
+    And the field "Why is it stronger?" matches value "It names the source and says that p<0.05 is not enough."
+    And I switch to "Second" tab
+    And I log in as "marybrindlewood"
+    And I switch to the main window
+    And I press "Submit choice"
+    And I should see "Your calibration check"
+    And I reload the page
+    And I should see "Your calibration check"
+
+  Scenario: Somebody hands in the same response from two tabs
     Given the following "activities" exist:
       | activity  | name       | course | idnumber | requiredpairs |
       | peercheck | Sleep test | C1     | pc1      | 1             |
     And I am on the "pc1" "peercheck activity" page logged in as "student1"
-    And the next request of the PeerCheck page leaves the page
-    When I set the field "Response" to "Written after the session has ended"
-    # Drafts are sent every 20 seconds.
-    And I wait "21" seconds
-    Then the browser asked before the PeerCheck page was left
+    And I set the field "Key takeaway" to "Written in the first tab"
+    And I set the field "Response" to "Three studies show it."
+    And I click on "How strong is your response compared with the others?" "field"
+    And I open a tab named "Second" on the "pc1" "peercheck activity" page
+    And I set the field "Key takeaway" to "Written in the second tab"
+    And I set the field "Response" to "Four studies show it."
+    And I click on "How strong is your response compared with the others?" "field"
+    When I press "Submit response"
+    And I should see "Waiting for others"
+    And I switch to the main window
+    And I press "Submit response"
+    Then I should see "You have already submitted your response."
+    And the field "Response" matches value "Three studies show it."

@@ -80,18 +80,19 @@ because it calculates ratings and grades.
 ## Quality
 
 <details>
-<summary>64 unit tests, and one activity with 300 learners and 597 comparisons. Not tried on Firefox, Safari or MySQL.</summary>
+<summary>78 unit tests, and one activity with 300 learners and 597 comparisons. Not tried on Firefox, Safari or MySQL.</summary>
 
 <br>
 
-| What | How much (version 1.0.2) |
+| What | How much (version 1.0.3; rows marked * are from 1.0.2) |
 |---|---|
-| Unit tests | 64 tests with 378 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL and MariaDB) |
-| Browser tests | 8 scenarios with 150 steps in Chrome, Moodle 5.3 |
-| Trial | 66 and 300 learners with 132 and 597 comparisons in one activity; all grades equal the formula |
-| Same moment | 30 votes in 0.9 seconds, none lost or counted twice |
-| Access | teacher, tutor of one group, tutor without a group, learner, outsider, visitor |
-| Outages | session ended, network off, 7 seconds for each answer, a response hidden during a comparison |
+| Unit tests | 78 tests with 706 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 11 scenarios with 237 steps in Chrome, Moodle 4.5 and 5.3 |
+| JavaScript tests | 26 tests in Node.js 22, among them a silent server and an ended login |
+| Trial * | 66 and 300 learners with 132 and 597 comparisons in one activity; all grades equal the formula |
+| Same moment * | 30 votes in 0.9 seconds, none lost or counted twice |
+| Access * | teacher, tutor of one group, tutor without a group, learner, outsider, visitor |
+| Outages * | session ended, network off, 7 seconds for each answer, a response hidden during a comparison |
 
 Also not tested: a screen reader, and more than 30 people at the same moment. The [test plan](docs/TEST_PLAN.md) describes the
 cases and the test data.

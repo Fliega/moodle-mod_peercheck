@@ -17,12 +17,13 @@
  * Writing a response: word count, drafts and hints for the teacher.
  *
  * @module     mod_peercheck/drafting
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import {countdown, every, format} from 'mod_peercheck/clock';
+import {runUnasked} from 'mod_peercheck/request';
 import {region, send} from 'mod_peercheck/server';
 
 /** @type {number} Characters from which a paste is counted. */
@@ -34,10 +35,16 @@ const IDLE = 60;
 /** @type {number} Milliseconds between drafts. */
 const SAVE_EVERY = 20000;
 
+/** @type {string[]} Errors after which the next draft may get through without any help. */
+const UNREACHABLE = ['connectionerror', 'errortimeout'];
+
 const WORDS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{L}\p{N}][\p{L}\p{M}\p{N}'\u2019_-]*/gu;
 
-/** @type {{pastes: number, seconds: number, touched: number, dirty: boolean, confident: boolean}} */
-const draft = {pastes: 0, seconds: 0, touched: 0, dirty: false, sending: false, confident: false};
+/**
+ * @type {object} What the page knows about the draft: number of pastes, seconds of writing, time of the last change, whether it
+ * has changed, is being sent or was handed in, and whether the slider was used
+ */
+const draft = {pastes: 0, seconds: 0, touched: 0, dirty: false, sending: false, finished: false, confident: false};
 
 /**
  * Values of the form for the server.
@@ -90,15 +97,15 @@ const save = async(form, strings) => {
         return;
     }
     draft.dirty = false;
-    // If the session has ended, Moodle opens the login page and this request never gets an answer.
     draft.sending = true;
     const status = region('saved', form);
     try {
         await send('save_draft', values(form));
         status.textContent = strings.draftsaved;
     } catch (error) {
-        draft.dirty = true;
-        status.textContent = strings.draftnotsaved;
+        // A draft that arrives after the response was handed in is refused, and nothing is lost.
+        draft.dirty = !draft.finished;
+        status.textContent = UNREACHABLE.includes(error.errorcode) ? strings.draftnotsaved : error.message;
     }
     draft.sending = false;
 };
@@ -108,13 +115,14 @@ const save = async(form, strings) => {
  *
  * @returns {boolean}
  */
-export const isDirty = () => draft.dirty || draft.sending;
+export const isDirty = () => !draft.finished && (draft.dirty || draft.sending);
 
 /**
  * Forgets the state of the form after it was handed in.
  */
 export const finish = () => {
     draft.dirty = false;
+    draft.finished = true;
 };
 
 /**
@@ -128,6 +136,7 @@ export const init = (form, strings) => {
     draft.seconds = Number(form.dataset.seconds);
     draft.confident = form.dataset.confidence === '1';
     draft.dirty = false;
+    draft.finished = false;
     draft.touched = 0;
     countWords(form);
     form.addEventListener('submit', (e) => e.preventDefault());
@@ -155,7 +164,7 @@ export const init = (form, strings) => {
             draft.seconds++;
         }
     }, 1000);
-    every(() => save(form, strings), SAVE_EVERY);
+    every(() => runUnasked('draft', () => save(form, strings)), SAVE_EVERY);
     const timer = region('timer', form);
     if (timer) {
         countdown(Number(timer.dataset.left), (left) => {

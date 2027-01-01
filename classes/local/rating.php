@@ -22,7 +22,7 @@ namespace mod_peercheck\local;
  * A vote is an array with the keys "winner", "loser" (ids of responses) and "reviewer" (id of a person).
  *
  * @package    mod_peercheck
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
